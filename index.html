@@ -1,0 +1,8565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#050816">
+
+    <meta name="description"
+          content="CYBER SNAKE — NEON SURVIVAL。由AI GAME LAB打造的赛博朋克贪吃蛇游戏，支持电脑及移动设备，体验霓虹能量、极限连击与生存挑战。">
+
+    <meta name="application-name" content="CYBER SNAKE">
+
+    <meta name="apple-mobile-web-app-title" content="CYBER SNAKE">
+
+    <meta name="color-scheme" content="dark">
+
+    <title>CYBER SNAKE | NEON SURVIVAL — AI GAME LAB</title>
+
+    <style>
+
+        /* ========================================
+           CYBER SNAKE V5.0
+           NEON SURVIVAL
+
+           AI GAME LAB | AI游戏实验室
+           EP.01
+           RELEASE BUILD V5.0
+           ======================================== */
+
+
+        /* ========================================
+           01. 全局视觉变量
+           ======================================== */
+
+        :root {
+
+            --background: #050816;
+            --panel: #0a1022;
+            --cyan: #00f5ff;
+            --green: #00ffb3;
+            --pink: #ff2d95;
+            --red: #ff365e;
+            --yellow: #ffe66d;
+            --text: #e2f8ff;
+            --muted: #8195ad;
+            --border: #18384c;
+
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+
+            min-height: 100%;
+            -webkit-text-size-adjust: 100%;
+            color-scheme: dark;
+
+        }
+
+        body {
+
+            margin: 0;
+
+            min-height: 100vh;
+            min-height: 100dvh;
+
+            padding: 24px;
+
+            font-family:
+                "Segoe UI",
+                "Microsoft YaHei",
+                Arial,
+                sans-serif;
+
+            color: var(--text);
+
+            background:
+                radial-gradient(
+                    ellipse at 15% 20%,
+                    rgba(0, 245, 255, 0.09),
+                    transparent 40%
+                ),
+                radial-gradient(
+                    ellipse at 85% 80%,
+                    rgba(255, 45, 149, 0.10),
+                    transparent 40%
+                ),
+                linear-gradient(
+                    145deg,
+                    #040611,
+                    #0b1026,
+                    #050816
+                );
+
+            overflow-x: hidden;
+
+        }
+
+        body::before {
+
+            content: "";
+
+            position: fixed;
+            inset: 0;
+
+            background-image:
+                linear-gradient(
+                    rgba(0, 245, 255, 0.025) 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(0, 245, 255, 0.025) 1px,
+                    transparent 1px
+                );
+
+            background-size: 48px 48px;
+
+            pointer-events: none;
+
+        }
+
+        body::after {
+
+            content: "";
+
+            position: fixed;
+            inset: 0;
+
+            background: repeating-linear-gradient(
+                0deg,
+                transparent 0px,
+                transparent 3px,
+                rgba(0, 0, 0, 0.055) 4px
+            );
+
+            pointer-events: none;
+
+            z-index: 20;
+
+        }
+
+        button {
+
+            font-family: inherit;
+
+            -webkit-tap-highlight-color: transparent;
+
+            touch-action: manipulation;
+
+            -webkit-user-select: none;
+            user-select: none;
+
+        }
+
+        button:focus-visible {
+
+            outline: 2px solid #ffffff;
+            outline-offset: 3px;
+
+        }
+
+        button:disabled {
+
+            cursor: not-allowed;
+
+        }
+
+        .hidden {
+
+            display: none !important;
+
+        }
+
+
+        /* ========================================
+           02. 游戏主容器
+           ======================================== */
+
+        .game-container {
+
+            position: relative;
+
+            width: 560px;
+            max-width: 100%;
+
+            margin: 0 auto;
+
+            padding: 22px;
+
+            background: linear-gradient(
+                160deg,
+                rgba(13, 23, 44, 0.98),
+                rgba(5, 10, 24, 0.98)
+            );
+
+            border: 1px solid rgba(0, 245, 255, 0.25);
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 0 50px rgba(0, 245, 255, 0.07),
+                0 20px 80px rgba(0, 0, 0, 0.55),
+                inset 0 0 30px rgba(0, 245, 255, 0.02);
+
+        }
+
+        .game-container::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: -1px;
+            left: 30px;
+            right: 30px;
+
+            height: 2px;
+
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--cyan),
+                transparent
+            );
+
+            box-shadow: 0 0 15px var(--cyan);
+
+            pointer-events: none;
+
+        }
+
+
+        /* ========================================
+           03. 顶部系统控制栏
+           ======================================== */
+
+        .system-bar {
+
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 8px;
+
+            margin-bottom: 10px;
+
+            font-family: Consolas, monospace;
+
+            font-size: 10px;
+            letter-spacing: 1px;
+
+            color: var(--muted);
+
+        }
+
+        .system-status {
+
+            display: flex;
+            align-items: center;
+
+            gap: 7px;
+
+            color: var(--cyan);
+
+            white-space: nowrap;
+
+        }
+
+        .status-dot {
+
+            width: 7px;
+            height: 7px;
+
+            flex-shrink: 0;
+
+            background: var(--green);
+
+            border-radius: 50%;
+
+            box-shadow: 0 0 10px var(--green);
+
+        }
+
+        .system-controls {
+
+            display: flex;
+            align-items: center;
+
+            gap: 6px;
+
+        }
+
+        .utility-button {
+
+            min-height: 36px;
+
+            padding: 6px 10px;
+
+            border: 1px solid rgba(0, 245, 255, 0.3);
+
+            border-radius: 5px;
+
+            background: rgba(0, 245, 255, 0.05);
+
+            color: var(--cyan);
+
+            font-family: Consolas, monospace;
+
+            font-size: 10px;
+            font-weight: bold;
+
+            white-space: nowrap;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s,
+                box-shadow 0.2s;
+
+        }
+
+        .utility-button:disabled {
+
+            opacity: 0.35;
+
+        }
+
+        .utility-button.muted {
+
+            color: var(--muted);
+
+            border-color: var(--border);
+
+        }
+
+
+        /* ========================================
+           04. 游戏标题
+           ======================================== */
+
+        .game-header {
+
+            text-align: center;
+
+            margin-bottom: 15px;
+
+        }
+
+        h1 {
+
+            margin: 0;
+
+            font-size: clamp(26px, 8vw, 48px);
+
+            font-weight: 900;
+
+            letter-spacing: 3px;
+
+            line-height: 1.15;
+
+            color: #e8ffff;
+
+            text-shadow:
+                0 0 5px rgba(0, 245, 255, 0.9),
+                0 0 15px rgba(0, 245, 255, 0.6),
+                0 0 35px rgba(0, 245, 255, 0.3);
+
+        }
+
+        h1 span {
+
+            color: var(--cyan);
+
+        }
+
+        .subtitle {
+
+            margin: 8px 0 0;
+
+            font-family: Consolas, monospace;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            letter-spacing: 6px;
+
+            color: var(--pink);
+
+            text-shadow:
+                0 0 12px rgba(255, 45, 149, 0.7);
+
+        }
+
+        .header-line {
+
+            height: 1px;
+
+            margin-top: 13px;
+
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(0, 245, 255, 0.5),
+                rgba(255, 45, 149, 0.5),
+                transparent
+            );
+
+        }
+
+
+        /* ========================================
+           05. 游戏仪表盘
+           ======================================== */
+
+        .dashboard {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(6, minmax(0, 1fr));
+
+            gap: 7px;
+
+            margin-bottom: 10px;
+
+        }
+
+        .dashboard-panel {
+
+            position: relative;
+
+            min-width: 0;
+
+            padding: 9px 10px;
+
+            overflow: hidden;
+
+            background: linear-gradient(
+                135deg,
+                rgba(0, 245, 255, 0.06),
+                rgba(0, 245, 255, 0.01)
+            );
+
+            border: 1px solid rgba(0, 245, 255, 0.18);
+
+            border-radius: 6px;
+
+            transition:
+                border-color 0.2s,
+                box-shadow 0.2s;
+
+        }
+
+        .dashboard-panel::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            left: 0;
+
+            width: 24px;
+            height: 2px;
+
+            background: var(--cyan);
+
+            box-shadow: 0 0 10px var(--cyan);
+
+        }
+
+        .score-panel,
+        .high-score-panel {
+
+            grid-column: span 3;
+
+        }
+
+        .small-panel {
+
+            grid-column: span 2;
+
+        }
+
+        .dashboard-label {
+
+            margin-bottom: 5px;
+
+            color: var(--muted);
+
+            font-family: Consolas, monospace;
+
+            font-size: 10px;
+
+            letter-spacing: 1px;
+
+            white-space: nowrap;
+
+        }
+
+        .dashboard-value {
+
+            color: var(--cyan);
+
+            font-family:
+                Consolas,
+                "Courier New",
+                monospace;
+
+            font-size: 26px;
+
+            font-weight: bold;
+
+            font-variant-numeric: tabular-nums;
+
+            line-height: 1.1;
+
+            text-shadow:
+                0 0 12px rgba(0, 245, 255, 0.5);
+
+        }
+
+        .score-panel .dashboard-value,
+        .high-score-panel .dashboard-value {
+
+            font-size: 32px;
+
+        }
+
+        .high-score-value,
+        .combo-value {
+
+            color: var(--pink);
+
+            text-shadow:
+                0 0 12px rgba(255, 45, 149, 0.5);
+
+        }
+
+        .level-value {
+
+            color: var(--yellow);
+
+            text-shadow:
+                0 0 12px rgba(255, 230, 109, 0.4);
+
+        }
+
+        .game-state {
+
+            display: flex;
+
+            align-items: center;
+
+            min-height: 28px;
+
+            color: var(--green);
+
+            font-family: Consolas, monospace;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            text-shadow:
+                0 0 10px rgba(0, 255, 179, 0.4);
+
+        }
+
+        .game-state.paused {
+
+            color: var(--yellow);
+
+        }
+
+        .game-state.danger {
+
+            color: var(--red);
+
+        }
+
+        .dashboard-panel.combo-hot {
+
+            border-color: rgba(255, 45, 149, 0.8);
+
+            box-shadow:
+                0 0 12px rgba(255, 45, 149, 0.2),
+                inset 0 0 10px rgba(255, 45, 149, 0.08);
+
+        }
+
+        .dashboard-panel.level-flash {
+
+            animation: levelPanelFlash 0.7s ease-out;
+
+        }
+
+        .dashboard-panel.record-flash {
+
+            animation: recordPanelFlash 1.1s ease-out;
+
+        }
+
+        @keyframes levelPanelFlash {
+
+            from {
+
+                border-color: var(--yellow);
+
+                box-shadow:
+                    0 0 22px rgba(255, 230, 109, 0.5);
+
+            }
+
+            to {
+
+                border-color: rgba(0, 245, 255, 0.18);
+
+                box-shadow: none;
+
+            }
+
+        }
+
+        @keyframes recordPanelFlash {
+
+            from {
+
+                border-color: var(--pink);
+
+                box-shadow:
+                    0 0 22px rgba(255, 45, 149, 0.5);
+
+            }
+
+            to {
+
+                border-color: rgba(0, 245, 255, 0.18);
+
+                box-shadow: none;
+
+            }
+
+        }
+
+
+        /* ========================================
+           06. 连击进度条
+           ======================================== */
+
+        .combo-timer {
+
+            margin-bottom: 11px;
+
+        }
+
+        .combo-timer-info {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 5px;
+
+            color: var(--muted);
+
+            font-family: Consolas, monospace;
+
+            font-size: 10px;
+
+            letter-spacing: 1px;
+
+        }
+
+        .combo-timer-track {
+
+            height: 5px;
+
+            overflow: hidden;
+
+            background: #111d32;
+
+            border-radius: 3px;
+
+        }
+
+        .combo-timer-fill {
+
+            width: 100%;
+            height: 100%;
+
+            transform: scaleX(0);
+
+            transform-origin: left center;
+
+            background: linear-gradient(
+                90deg,
+                var(--cyan),
+                var(--pink)
+            );
+
+            box-shadow: 0 0 10px var(--pink);
+
+        }
+
+
+        /* ========================================
+           07. 游戏区域
+           ======================================== */
+
+        .arena-frame {
+
+            position: relative;
+
+            padding: 4px;
+
+            border: 1px solid rgba(0, 245, 255, 0.65);
+
+            background: #050b18;
+
+            box-shadow:
+                0 0 8px rgba(0, 245, 255, 0.25),
+                0 0 25px rgba(0, 245, 255, 0.12),
+                inset 0 0 12px rgba(0, 245, 255, 0.08);
+
+        }
+
+        .canvas-container {
+
+            position: relative;
+
+            width: 100%;
+
+            overflow: hidden;
+
+            background: #060c1b;
+
+            -webkit-user-select: none;
+            user-select: none;
+
+            -webkit-touch-callout: none;
+
+            touch-action: none;
+
+        }
+
+        canvas {
+
+            display: block;
+
+            width: 100%;
+            height: auto;
+
+            aspect-ratio: 1 / 1;
+
+            touch-action: none;
+
+        }
+
+        .corner {
+
+            position: absolute;
+
+            width: 16px;
+            height: 16px;
+
+            border-color: var(--cyan);
+            border-style: solid;
+            border-width: 0;
+
+            z-index: 5;
+
+            pointer-events: none;
+
+            filter: drop-shadow(0 0 4px var(--cyan));
+
+        }
+
+        .corner-tl {
+
+            top: -2px;
+            left: -2px;
+
+            border-top-width: 3px;
+            border-left-width: 3px;
+
+        }
+
+        .corner-tr {
+
+            top: -2px;
+            right: -2px;
+
+            border-top-width: 3px;
+            border-right-width: 3px;
+
+        }
+
+        .corner-bl {
+
+            bottom: -2px;
+            left: -2px;
+
+            border-bottom-width: 3px;
+            border-left-width: 3px;
+
+        }
+
+        .corner-br {
+
+            bottom: -2px;
+            right: -2px;
+
+            border-bottom-width: 3px;
+            border-right-width: 3px;
+
+        }
+
+        .arena-frame.collision {
+
+            animation: collisionBorder 0.65s ease-out;
+
+        }
+
+        @keyframes collisionBorder {
+
+            0% {
+
+                border-color: var(--red);
+
+                box-shadow:
+                    0 0 24px rgba(255, 54, 94, 0.75),
+                    inset 0 0 20px rgba(255, 54, 94, 0.25);
+
+            }
+
+            100% {
+
+                border-color: rgba(0, 245, 255, 0.65);
+
+                box-shadow:
+                    0 0 8px rgba(0, 245, 255, 0.25);
+
+            }
+
+        }
+
+
+        /* ========================================
+           08. 开始、暂停及结束界面
+           ======================================== */
+
+        .overlay {
+
+            position: absolute;
+
+            inset: 0;
+
+            z-index: 6;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            padding: 14px;
+
+            text-align: center;
+
+            background: radial-gradient(
+                ellipse at center,
+                rgba(9, 24, 43, 0.92),
+                rgba(3, 7, 18, 0.97)
+            );
+
+        }
+
+        .overlay.pause-overlay {
+
+            background: radial-gradient(
+                ellipse at center,
+                rgba(9, 24, 43, 0.86),
+                rgba(3, 7, 18, 0.94)
+            );
+
+        }
+
+        .overlay-tag {
+
+            margin-bottom: 10px;
+
+            padding: 5px 10px;
+
+            border: 1px solid rgba(0, 245, 255, 0.35);
+
+            color: var(--cyan);
+
+            font-family: Consolas, monospace;
+
+            font-size: 10px;
+
+            letter-spacing: 2px;
+
+        }
+
+        .overlay-title {
+
+            margin: 0 0 9px;
+
+            color: var(--cyan);
+
+            font-size: clamp(23px, 6vw, 40px);
+
+            font-weight: 900;
+
+            letter-spacing: 2px;
+
+            line-height: 1.15;
+
+            text-shadow:
+                0 0 12px rgba(0, 245, 255, 0.6),
+                0 0 30px rgba(0, 245, 255, 0.25);
+
+        }
+
+        .overlay-title.danger {
+
+            color: var(--pink);
+
+            text-shadow:
+                0 0 12px rgba(255, 45, 149, 0.7),
+                0 0 30px rgba(255, 45, 149, 0.3);
+
+        }
+
+        .overlay-title.paused-title {
+
+            color: var(--yellow);
+
+            text-shadow:
+                0 0 18px rgba(255, 230, 109, 0.4);
+
+        }
+
+        .overlay-title.glitch {
+
+            animation: titleGlitch 0.45s ease-out;
+
+        }
+
+        @keyframes titleGlitch {
+
+            0% {
+
+                transform: translateX(-2px);
+
+                text-shadow:
+                    3px 0 var(--cyan),
+                    -3px 0 var(--red);
+
+            }
+
+            35% {
+
+                transform: translateX(2px);
+
+                text-shadow:
+                    -2px 0 var(--cyan),
+                    2px 0 var(--pink);
+
+            }
+
+            100% {
+
+                transform: translateX(0);
+
+                text-shadow: 0 0 15px var(--pink);
+
+            }
+
+        }
+
+        .overlay-message {
+
+            margin: 0 0 6px;
+
+            color: #b2c9dc;
+
+            font-size: 13px;
+
+            line-height: 1.6;
+
+        }
+
+        .overlay-detail {
+
+            margin: 0;
+
+            color: var(--muted);
+
+            font-size: 12px;
+
+            line-height: 1.7;
+
+        }
+
+        .overlay-divider {
+
+            width: 100px;
+            height: 1px;
+
+            flex-shrink: 0;
+
+            margin: 12px 0;
+
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--cyan),
+                transparent
+            );
+
+        }
+
+
+        /* ========================================
+           09. 游戏开始倒计时
+           ======================================== */
+
+        .countdown-overlay {
+
+            position: absolute;
+
+            inset: 0;
+
+            z-index: 7;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            background: radial-gradient(
+                ellipse at center,
+                rgba(5, 12, 25, 0.40),
+                rgba(3, 7, 18, 0.72)
+            );
+
+            pointer-events: none;
+
+        }
+
+        .countdown-label {
+
+            margin-bottom: 12px;
+
+            color: var(--cyan);
+
+            font-family: Consolas, monospace;
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            letter-spacing: 4px;
+
+        }
+
+        .countdown-ring {
+
+            position: relative;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            width: 130px;
+            height: 130px;
+
+            border: 1px solid rgba(0, 245, 255, 0.65);
+
+            border-radius: 50%;
+
+            box-shadow:
+                0 0 25px rgba(0, 245, 255, 0.25),
+                inset 0 0 25px rgba(0, 245, 255, 0.12);
+
+        }
+
+        .countdown-ring::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 8px;
+
+            border: 1px dashed rgba(0, 245, 255, 0.3);
+
+            border-radius: 50%;
+
+            animation: ringRotate 8s linear infinite;
+
+        }
+
+        @keyframes ringRotate {
+
+            to {
+
+                transform: rotate(360deg);
+
+            }
+
+        }
+
+        .countdown-number {
+
+            position: relative;
+
+            font-family: Consolas, monospace;
+
+            font-size: 82px;
+
+            font-weight: 900;
+
+            line-height: 1;
+
+            color: #eaffff;
+
+            text-shadow:
+                0 0 12px var(--cyan),
+                0 0 35px var(--cyan);
+
+        }
+
+        .countdown-number.pop {
+
+            animation: countdownPop 0.42s ease-out;
+
+        }
+
+        .countdown-number.go {
+
+            font-size: 58px;
+
+            color: var(--green);
+
+            text-shadow:
+                0 0 12px var(--green),
+                0 0 35px var(--green);
+
+        }
+
+        @keyframes countdownPop {
+
+            from {
+
+                opacity: 0.3;
+
+                transform: scale(1.22);
+
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform: scale(1);
+
+            }
+
+        }
+
+        .countdown-hint {
+
+            margin-top: 17px;
+
+            color: #a8c7da;
+
+            font-family: Consolas, monospace;
+
+            font-size: 11px;
+
+            letter-spacing: 2px;
+
+        }
+
+
+        /* ========================================
+           10. 最终成绩面板
+           ======================================== */
+
+        .result-stats {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 7px;
+
+            width: 100%;
+
+            max-width: 340px;
+
+            margin: 0 0 12px;
+
+        }
+
+        .result-card {
+
+            min-width: 0;
+
+            padding: 8px 5px;
+
+            border: 1px solid rgba(0, 245, 255, 0.2);
+
+            border-radius: 5px;
+
+            background: rgba(0, 245, 255, 0.035);
+
+        }
+
+        .result-label {
+
+            color: var(--muted);
+
+            font-family: Consolas, monospace;
+
+            font-size: 9px;
+
+            letter-spacing: 1px;
+
+        }
+
+        .result-number {
+
+            margin-top: 4px;
+
+            font-family: Consolas, monospace;
+
+            font-size: 23px;
+
+            font-weight: bold;
+
+            color: var(--cyan);
+
+            text-shadow:
+                0 0 10px rgba(0, 245, 255, 0.5);
+
+        }
+
+        .result-card:nth-child(2) .result-number,
+        .result-card:nth-child(4) .result-number {
+
+            color: var(--pink);
+
+        }
+
+        .result-card:nth-child(3) .result-number {
+
+            color: var(--yellow);
+
+        }
+
+        .record-badge {
+
+            margin-bottom: 8px;
+
+            color: var(--pink);
+
+            font-family: Consolas, monospace;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            letter-spacing: 3px;
+
+            text-shadow: 0 0 12px var(--pink);
+
+        }
+
+
+        /* ========================================
+           11. 新手操作说明
+           ======================================== */
+
+        .keyboard {
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            gap: 4px;
+
+            margin-bottom: 12px;
+
+        }
+
+        .keyboard-row {
+
+            display: flex;
+
+            gap: 5px;
+
+        }
+
+        .key {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            width: 37px;
+            height: 28px;
+
+            border: 1px solid rgba(0, 245, 255, 0.3);
+
+            border-radius: 4px;
+
+            background: rgba(0, 245, 255, 0.05);
+
+            color: var(--cyan);
+
+            font-size: 12px;
+
+            box-shadow:
+                0 2px 0 rgba(0, 245, 255, 0.12);
+
+        }
+
+        .touch-guide {
+
+            display: none;
+
+            margin-bottom: 12px;
+
+            color: var(--cyan);
+
+            font-size: 12px;
+
+            line-height: 1.6;
+
+        }
+
+        .guide-secondary {
+
+            margin-top: 4px;
+
+            color: var(--muted);
+
+            font-size: 10px;
+
+        }
+
+
+        /* ========================================
+           12. 霓虹按钮
+           ======================================== */
+
+        .neon-button {
+
+            position: relative;
+
+            min-width: 0;
+
+            min-height: 44px;
+
+            padding: 10px 12px;
+
+            border: 1px solid var(--cyan);
+
+            border-radius: 5px;
+
+            background: linear-gradient(
+                135deg,
+                rgba(0, 245, 255, 0.15),
+                rgba(0, 245, 255, 0.03)
+            );
+
+            color: var(--cyan);
+
+            font-family:
+                Consolas,
+                "Microsoft YaHei",
+                monospace;
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+            letter-spacing: 1px;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s,
+                box-shadow 0.2s,
+                transform 0.2s,
+                color 0.2s;
+
+        }
+
+        .neon-button:disabled {
+
+            opacity: 0.30;
+
+        }
+
+        .pink-button {
+
+            border-color: var(--pink);
+
+            color: var(--pink);
+
+            background: linear-gradient(
+                135deg,
+                rgba(255, 45, 149, 0.13),
+                rgba(255, 45, 149, 0.02)
+            );
+
+        }
+
+        .yellow-button {
+
+            border-color: var(--yellow);
+
+            color: var(--yellow);
+
+            background: rgba(255, 230, 109, 0.06);
+
+        }
+
+        @media (hover: hover) {
+
+            .utility-button:hover:not(:disabled) {
+
+                box-shadow:
+                    0 0 12px rgba(0, 245, 255, 0.3);
+
+                background: rgba(0, 245, 255, 0.12);
+
+            }
+
+            .neon-button:hover:not(:disabled) {
+
+                color: #03111a;
+
+                background: var(--cyan);
+
+                box-shadow:
+                    0 0 12px rgba(0, 245, 255, 0.6),
+                    0 0 25px rgba(0, 245, 255, 0.3);
+
+                transform: translateY(-2px);
+
+            }
+
+            .pink-button:hover:not(:disabled) {
+
+                color: #ffffff;
+
+                background: var(--pink);
+
+                box-shadow:
+                    0 0 12px rgba(255, 45, 149, 0.6);
+
+            }
+
+            .yellow-button:hover:not(:disabled) {
+
+                color: #111111;
+
+                background: var(--yellow);
+
+            }
+
+        }
+
+        .neon-button:active:not(:disabled) {
+
+            transform: scale(0.97);
+
+        }
+
+        .overlay-button {
+
+            min-width: 180px;
+
+            max-width: 100%;
+
+        }
+
+        .button-group {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
+            gap: 7px;
+
+            margin-top: 10px;
+
+        }
+
+
+        /* ========================================
+           13. 游戏动态通知
+           ======================================== */
+
+        .game-notice {
+
+            position: absolute;
+
+            left: 50%;
+
+            z-index: 4;
+
+            width: 94%;
+
+            transform: translateX(-50%);
+
+            text-align: center;
+
+            pointer-events: none;
+
+            opacity: 0;
+
+        }
+
+        .level-notice {
+
+            top: 15%;
+
+        }
+
+        .record-notice {
+
+            top: 32%;
+
+        }
+
+        .notice-title {
+
+            font-family: Consolas, monospace;
+
+            font-size: clamp(19px, 5vw, 32px);
+
+            font-weight: 900;
+
+            letter-spacing: 3px;
+
+            text-shadow:
+                0 0 8px #050816,
+                0 0 16px currentColor;
+
+        }
+
+        .level-notice .notice-title {
+
+            color: var(--yellow);
+
+        }
+
+        .record-notice .notice-title {
+
+            color: var(--pink);
+
+        }
+
+        .notice-detail {
+
+            margin-top: 5px;
+
+            color: #ffffff;
+
+            font-family: Consolas, monospace;
+
+            font-size: 11px;
+
+            letter-spacing: 2px;
+
+            text-shadow: 0 0 6px #000000;
+
+        }
+
+
+        /* ========================================
+           14. 移动端虚拟方向控制器
+           ======================================== */
+
+        .touch-controls {
+
+            display: none;
+
+            margin-top: 10px;
+
+            padding: 9px;
+
+            border: 1px solid rgba(0, 245, 255, 0.16);
+
+            border-radius: 7px;
+
+            background: linear-gradient(
+                135deg,
+                rgba(0, 245, 255, 0.035),
+                rgba(255, 45, 149, 0.025)
+            );
+
+        }
+
+        .touch-control-label {
+
+            margin-bottom: 7px;
+
+            text-align: center;
+
+            color: var(--muted);
+
+            font-family: Consolas, monospace;
+
+            font-size: 9px;
+
+            letter-spacing: 2px;
+
+        }
+
+        .direction-pad {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, minmax(44px, 1fr));
+
+            gap: 8px;
+
+            width: 100%;
+
+            max-width: 360px;
+
+            margin: 0 auto;
+
+            touch-action: none;
+
+            -webkit-user-select: none;
+            user-select: none;
+
+        }
+
+        .direction-button {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            width: 100%;
+
+            min-width: 44px;
+
+            height: 48px;
+
+            padding: 0;
+
+            border: 1px solid rgba(0, 245, 255, 0.6);
+
+            border-radius: 7px;
+
+            background: linear-gradient(
+                145deg,
+                #142d40,
+                #081422
+            );
+
+            color: var(--cyan);
+
+            font-size: 25px;
+
+            font-weight: bold;
+
+            text-shadow: 0 0 10px var(--cyan);
+
+            box-shadow:
+                0 3px 0 #09212e,
+                0 0 10px rgba(0, 245, 255, 0.08);
+
+            cursor: pointer;
+
+            touch-action: none;
+
+        }
+
+        .direction-button:active:not(:disabled),
+        .direction-button.pressed:not(:disabled) {
+
+            color: #04121a;
+
+            background: var(--cyan);
+
+            box-shadow:
+                0 0 18px rgba(0, 245, 255, 0.5);
+
+            transform: translateY(2px);
+
+        }
+
+        .direction-button:disabled {
+
+            opacity: 0.35;
+
+        }
+
+
+        /* ========================================
+           15. 底部说明及品牌设计
+           ======================================== */
+
+        .arena-info {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            flex-wrap: wrap;
+
+            gap: 5px;
+
+            margin-top: 8px;
+
+            font-family: Consolas, monospace;
+
+            font-size: 9px;
+
+            letter-spacing: 0.5px;
+
+            color: var(--muted);
+
+        }
+
+        .instructions {
+
+            margin-top: 12px;
+
+            text-align: center;
+
+            font-size: 11px;
+
+            line-height: 1.8;
+
+            color: var(--muted);
+
+        }
+
+        .instructions span {
+
+            color: var(--cyan);
+
+        }
+
+        .instructions .pink-text {
+
+            color: var(--pink);
+
+        }
+
+        .mobile-instructions {
+
+            display: none;
+
+        }
+
+        .storage-status {
+
+            margin-top: 8px;
+
+            text-align: center;
+
+            color: #71869b;
+
+            font-family: Consolas, monospace;
+
+            font-size: 9px;
+
+            letter-spacing: 1px;
+
+        }
+
+        .footer {
+
+            margin-top: 12px;
+
+            padding-top: 12px;
+
+            border-top: 1px solid rgba(0, 245, 255, 0.12);
+
+        }
+
+        .brand {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 8px;
+
+            color: var(--cyan);
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            letter-spacing: 1.5px;
+
+            text-shadow:
+                0 0 10px rgba(0, 245, 255, 0.3);
+
+        }
+
+        .brand-symbol {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            width: 25px;
+            height: 25px;
+
+            border: 1px solid var(--cyan);
+
+            border-radius: 5px;
+
+            font-family: Consolas, monospace;
+
+            font-size: 12px;
+
+            box-shadow:
+                0 0 10px rgba(0, 245, 255, 0.15);
+
+        }
+
+        .brand-cn {
+
+            color: #a5b8ca;
+
+            font-size: 11px;
+
+            font-weight: normal;
+
+            letter-spacing: 0.5px;
+
+        }
+
+        .build-info {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            flex-wrap: wrap;
+
+            gap: 10px;
+
+            margin-top: 8px;
+
+            font-family: Consolas, monospace;
+
+            font-size: 9px;
+
+            letter-spacing: 1.5px;
+
+            color: #71869b;
+
+        }
+
+        .episode {
+
+            color: var(--cyan);
+
+        }
+
+        .version {
+
+            color: var(--pink);
+
+        }
+
+
+        /* ========================================
+           16. 触屏设备适配
+           ======================================== */
+
+        @media (any-pointer: coarse) {
+
+            .touch-controls {
+
+                display: block;
+
+            }
+
+            .keyboard {
+
+                display: none;
+
+            }
+
+            .touch-guide {
+
+                display: block;
+
+            }
+
+            .mobile-instructions {
+
+                display: block;
+
+            }
+
+            .desktop-instructions {
+
+                display: none;
+
+            }
+
+            .utility-button {
+
+                min-height: 44px;
+
+            }
+
+        }
+
+        body.touch-device .touch-controls,
+        body.touch-device .touch-guide,
+        body.touch-device .mobile-instructions {
+
+            display: block;
+
+        }
+
+        body.touch-device .keyboard,
+        body.touch-device .desktop-instructions {
+
+            display: none;
+
+        }
+
+        body.touch-device .utility-button {
+
+            min-height: 44px;
+
+        }
+
+
+        /* ========================================
+           17. 手机响应式布局
+           ======================================== */
+
+        @media (max-width: 600px) {
+
+            body {
+
+                padding: 8px;
+
+                padding-top:
+                    max(8px, env(safe-area-inset-top));
+
+                padding-bottom:
+                    max(12px, env(safe-area-inset-bottom));
+
+                padding-left:
+                    max(8px, env(safe-area-inset-left));
+
+                padding-right:
+                    max(8px, env(safe-area-inset-right));
+
+            }
+
+            .game-container {
+
+                padding: 11px;
+
+                border-radius: 11px;
+
+            }
+
+            .system-bar {
+
+                margin-bottom: 7px;
+
+                gap: 5px;
+
+                font-size: 9px;
+
+                letter-spacing: 0.3px;
+
+            }
+
+            .system-controls {
+
+                gap: 4px;
+
+            }
+
+            .utility-button {
+
+                padding: 5px 7px;
+
+                font-size: 9px;
+
+            }
+
+            .game-header {
+
+                margin-bottom: 10px;
+
+            }
+
+            h1 {
+
+                font-size: clamp(25px, 8vw, 37px);
+
+                letter-spacing: 2px;
+
+            }
+
+            .subtitle {
+
+                margin-top: 5px;
+
+                font-size: 10px;
+
+                letter-spacing: 4px;
+
+            }
+
+            .header-line {
+
+                margin-top: 9px;
+
+            }
+
+            .dashboard {
+
+                gap: 5px;
+
+                margin-bottom: 8px;
+
+            }
+
+            .dashboard-panel {
+
+                padding: 6px 8px;
+
+            }
+
+            .dashboard-label {
+
+                margin-bottom: 4px;
+
+                font-size: 9px;
+
+                letter-spacing: 0.5px;
+
+            }
+
+            .dashboard-value {
+
+                font-size: 22px;
+
+            }
+
+            .score-panel .dashboard-value,
+            .high-score-panel .dashboard-value {
+
+                font-size: 27px;
+
+            }
+
+            .game-state {
+
+                min-height: 24px;
+
+                font-size: 11px;
+
+            }
+
+            .combo-timer {
+
+                margin-bottom: 9px;
+
+            }
+
+            .combo-timer-info {
+
+                font-size: 9px;
+
+                margin-bottom: 4px;
+
+            }
+
+            .combo-timer-track {
+
+                height: 4px;
+
+            }
+
+            .overlay {
+
+                padding: 9px;
+
+            }
+
+            .overlay-tag {
+
+                margin-bottom: 7px;
+
+                font-size: 9px;
+
+                letter-spacing: 1px;
+
+            }
+
+            .overlay-title {
+
+                margin-bottom: 7px;
+
+                font-size: clamp(23px, 6vw, 30px);
+
+            }
+
+            .overlay-message {
+
+                font-size: 12px;
+
+                margin-bottom: 4px;
+
+            }
+
+            .overlay-detail {
+
+                font-size: 11px;
+
+                line-height: 1.5;
+
+            }
+
+            .overlay-divider {
+
+                margin: 8px 0;
+
+            }
+
+            .result-stats {
+
+                gap: 5px;
+
+                margin-bottom: 8px;
+
+            }
+
+            .result-card {
+
+                padding: 6px 4px;
+
+            }
+
+            .result-number {
+
+                font-size: 20px;
+
+            }
+
+            .result-label {
+
+                font-size: 8px;
+
+            }
+
+            .neon-button {
+
+                padding: 8px 5px;
+
+                font-size: 11px;
+
+                letter-spacing: 0;
+
+            }
+
+            .button-group {
+
+                gap: 5px;
+
+                margin-top: 8px;
+
+            }
+
+            .arena-info {
+
+                margin-top: 6px;
+
+                font-size: 8px;
+
+            }
+
+            .touch-controls {
+
+                margin-top: 8px;
+
+                padding: 7px;
+
+            }
+
+            .touch-control-label {
+
+                margin-bottom: 5px;
+
+                font-size: 8px;
+
+            }
+
+            .direction-pad {
+
+                gap: 6px;
+
+            }
+
+            .direction-button {
+
+                height: 48px;
+
+            }
+
+            .instructions {
+
+                margin-top: 9px;
+
+                font-size: 10px;
+
+            }
+
+            .footer {
+
+                margin-top: 9px;
+
+                padding-top: 10px;
+
+            }
+
+            .brand {
+
+                font-size: 11px;
+
+                letter-spacing: 0.8px;
+
+            }
+
+            .brand-cn {
+
+                font-size: 10px;
+
+            }
+
+            .countdown-ring {
+
+                width: 110px;
+                height: 110px;
+
+            }
+
+            .countdown-number {
+
+                font-size: 70px;
+
+            }
+
+            .countdown-number.go {
+
+                font-size: 49px;
+
+            }
+
+        }
+
+
+        /* ========================================
+           18. 短屏手机布局
+           ======================================== */
+
+        @media (max-width: 600px) and (max-height: 740px) {
+
+            .game-container {
+
+                padding: 9px;
+
+            }
+
+            .game-header {
+
+                margin-bottom: 8px;
+
+            }
+
+            h1 {
+
+                font-size: 27px;
+
+            }
+
+            .subtitle {
+
+                font-size: 9px;
+
+                margin-top: 4px;
+
+            }
+
+            .header-line {
+
+                margin-top: 7px;
+
+            }
+
+            .dashboard-panel {
+
+                padding: 5px 7px;
+
+            }
+
+            .dashboard-label {
+
+                margin-bottom: 3px;
+
+                font-size: 8px;
+
+            }
+
+            .dashboard-value {
+
+                font-size: 20px;
+
+            }
+
+            .score-panel .dashboard-value,
+            .high-score-panel .dashboard-value {
+
+                font-size: 24px;
+
+            }
+
+            .game-state {
+
+                min-height: 22px;
+
+                font-size: 10px;
+
+            }
+
+            .combo-timer {
+
+                margin-bottom: 7px;
+
+            }
+
+            .direction-button {
+
+                height: 44px;
+
+            }
+
+            .touch-controls {
+
+                padding: 6px;
+
+            }
+
+            .touch-control-label {
+
+                margin-bottom: 4px;
+
+            }
+
+        }
+
+
+        /* ========================================
+           19. 极窄屏兼容
+           ======================================== */
+
+        @media (max-width: 360px) {
+
+            body {
+
+                padding-left:
+                    max(5px, env(safe-area-inset-left));
+
+                padding-right:
+                    max(5px, env(safe-area-inset-right));
+
+            }
+
+            .game-container {
+
+                padding: 8px;
+
+            }
+
+            .system-bar {
+
+                font-size: 8px;
+
+            }
+
+            .utility-button {
+
+                padding: 5px 6px;
+
+                font-size: 8px;
+
+            }
+
+            .overlay-title {
+
+                font-size: 22px;
+
+            }
+
+            .overlay-message,
+            .overlay-detail {
+
+                font-size: 10px;
+
+            }
+
+            .overlay-tag {
+
+                margin-bottom: 5px;
+
+            }
+
+            .overlay-divider {
+
+                margin: 6px 0;
+
+            }
+
+            .result-number {
+
+                font-size: 18px;
+
+            }
+
+            .record-badge {
+
+                margin-bottom: 5px;
+
+                font-size: 10px;
+
+            }
+
+            .touch-guide,
+            .keyboard {
+
+                margin-bottom: 7px;
+
+            }
+
+        }
+
+
+        /* ========================================
+           20. 减少动态效果设置
+           ======================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .neon-button,
+            .utility-button,
+            .dashboard-panel {
+
+                transition: none;
+
+            }
+
+            .arena-frame.collision,
+            .overlay-title.glitch,
+            .dashboard-panel.level-flash,
+            .dashboard-panel.record-flash,
+            .countdown-ring::before,
+            .countdown-number.pop {
+
+                animation: none;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <main class="game-container">
+
+
+        <!-- 顶部系统控制栏 -->
+
+        <div class="system-bar">
+
+            <div class="system-status">
+
+                <span class="status-dot"></span>
+
+                SYSTEM ONLINE
+
+            </div>
+
+            <div class="system-controls">
+
+                <button
+                    type="button"
+                    id="topPauseButton"
+                    class="utility-button"
+                    disabled
+                >
+                    II PAUSE
+                </button>
+
+                <button
+                    type="button"
+                    id="soundButton"
+                    class="utility-button"
+                    aria-pressed="true"
+                >
+                    SOUND: ON
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- 游戏标题 -->
+
+        <header class="game-header">
+
+            <h1>CYBER <span>SNAKE</span></h1>
+
+            <p class="subtitle">
+
+                NEON SURVIVAL
+
+            </p>
+
+            <div class="header-line"></div>
+
+        </header>
+
+
+        <!-- 游戏仪表盘 -->
+
+        <section class="dashboard"
+                 aria-label="游戏仪表盘">
+
+            <div class="dashboard-panel score-panel">
+
+                <div class="dashboard-label">
+
+                    SCORE
+
+                </div>
+
+                <div id="score" class="dashboard-value">
+
+                    0000
+
+                </div>
+
+            </div>
+
+            <div id="highScorePanel"
+                 class="dashboard-panel high-score-panel">
+
+                <div class="dashboard-label">
+
+                    HIGH SCORE
+
+                </div>
+
+                <div id="highScore"
+                     class="dashboard-value high-score-value">
+
+                    0000
+
+                </div>
+
+            </div>
+
+            <div id="levelPanel"
+                 class="dashboard-panel small-panel">
+
+                <div class="dashboard-label">
+
+                    LEVEL
+
+                </div>
+
+                <div id="level"
+                     class="dashboard-value level-value">
+
+                    01
+
+                </div>
+
+            </div>
+
+            <div id="comboPanel"
+                 class="dashboard-panel small-panel">
+
+                <div class="dashboard-label">
+
+                    COMBO
+
+                </div>
+
+                <div id="combo"
+                     class="dashboard-value combo-value">
+
+                    ×0
+
+                </div>
+
+            </div>
+
+            <div class="dashboard-panel small-panel">
+
+                <div class="dashboard-label">
+
+                    STATUS
+
+                </div>
+
+                <div id="gameState"
+                     class="game-state"
+                     aria-live="polite">
+
+                    STANDBY
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- 连击时间进度条 -->
+
+        <div class="combo-timer">
+
+            <div class="combo-timer-info">
+
+                <span>COMBO ENERGY</span>
+
+                <span id="comboTime">0.0s</span>
+
+            </div>
+
+            <div class="combo-timer-track">
+
+                <div id="comboTimerFill"
+                     class="combo-timer-fill">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 游戏区域 -->
+
+        <div id="arenaFrame" class="arena-frame">
+
+            <span class="corner corner-tl"></span>
+
+            <span class="corner corner-tr"></span>
+
+            <span class="corner corner-bl"></span>
+
+            <span class="corner corner-br"></span>
+
+            <div id="canvasContainer"
+                 class="canvas-container">
+
+                <canvas
+                    id="gameCanvas"
+                    width="440"
+                    height="440"
+                    aria-label="CYBER SNAKE游戏区域"
+                >
+                    当前浏览器不支持Canvas。
+                </canvas>
+
+
+                <!-- 等级提升通知 -->
+
+                <div id="levelNotice"
+                     class="game-notice level-notice">
+
+                    <div class="notice-title">
+
+                        LEVEL UP
+
+                    </div>
+
+                    <div id="levelNoticeDetail"
+                         class="notice-detail">
+
+                        LEVEL 02
+
+                    </div>
+
+                </div>
+
+
+                <!-- 新纪录通知 -->
+
+                <div id="recordNotice"
+                     class="game-notice record-notice">
+
+                    <div class="notice-title">
+
+                        NEW RECORD
+
+                    </div>
+
+                    <div id="recordNoticeDetail"
+                         class="notice-detail">
+
+                        HIGH SCORE UPDATED
+
+                    </div>
+
+                </div>
+
+
+                <!-- 开始、暂停及结束界面 -->
+
+                <div id="overlay" class="overlay">
+
+                    <div id="overlayTag"
+                         class="overlay-tag">
+
+                        SYSTEM READY
+
+                    </div>
+
+                    <h2 id="overlayTitle"
+                        class="overlay-title">
+
+                        READY?
+
+                    </h2>
+
+                    <p id="overlayMessage"
+                       class="overlay-message">
+
+                        收集能量，挑战生存极限
+
+                    </p>
+
+                    <p id="overlayDetail"
+                       class="overlay-detail">
+
+                        避开墙壁和自己的身体
+
+                        <br>
+
+                        8秒内连续收集能量球可获得连击奖励
+
+                    </p>
+
+                    <div class="overlay-divider"></div>
+
+
+                    <!-- 电脑操作提示 -->
+
+                    <div id="keyboardGuide"
+                         class="keyboard">
+
+                        <div class="keyboard-row">
+
+                            <div class="key">↑ W</div>
+
+                        </div>
+
+                        <div class="keyboard-row">
+
+                            <div class="key">← A</div>
+
+                            <div class="key">↓ S</div>
+
+                            <div class="key">→ D</div>
+
+                        </div>
+
+                        <div class="guide-secondary">
+
+                            SPACE / ESC 暂停
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- 手机操作提示 -->
+
+                    <div id="touchGuide"
+                         class="touch-guide">
+
+                        滑动屏幕控制蛇的方向
+
+                        <br>
+
+                        或使用下方霓虹方向按钮
+
+                        <div class="guide-secondary">
+
+                            每50分提升一级
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- 新纪录标记 -->
+
+                    <div id="recordBadge"
+                         class="record-badge hidden">
+
+                        ★ NEW RECORD ★
+
+                    </div>
+
+
+                    <!-- 游戏最终成绩 -->
+
+                    <div id="resultStats"
+                         class="result-stats hidden">
+
+                        <div class="result-card">
+
+                            <div class="result-label">
+
+                                FINAL SCORE
+
+                            </div>
+
+                            <div id="finalScore"
+                                 class="result-number">
+
+                                0
+
+                            </div>
+
+                        </div>
+
+                        <div class="result-card">
+
+                            <div class="result-label">
+
+                                HIGH SCORE
+
+                            </div>
+
+                            <div id="finalHighScore"
+                                 class="result-number">
+
+                                0
+
+                            </div>
+
+                        </div>
+
+                        <div class="result-card">
+
+                            <div class="result-label">
+
+                                LEVEL
+
+                            </div>
+
+                            <div id="finalLevel"
+                                 class="result-number">
+
+                                1
+
+                            </div>
+
+                        </div>
+
+                        <div class="result-card">
+
+                            <div class="result-label">
+
+                                MAX COMBO
+
+                            </div>
+
+                            <div id="finalCombo"
+                                 class="result-number">
+
+                                ×0
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- 覆盖界面操作按钮 -->
+
+                    <button
+                        type="button"
+                        id="overlayButton"
+                        class="neon-button overlay-button"
+                    >
+
+                        START GAME
+
+                    </button>
+
+                </div>
+
+
+                <!-- 游戏开始倒计时 -->
+
+                <div id="countdownOverlay"
+                     class="countdown-overlay hidden">
+
+                    <div class="countdown-label">
+
+                        SYSTEM INITIALIZING
+
+                    </div>
+
+                    <div class="countdown-ring">
+
+                        <div id="countdownNumber"
+                             class="countdown-number">
+
+                            3
+
+                        </div>
+
+                    </div>
+
+                    <div class="countdown-hint">
+
+                        PREPARE FOR SURVIVAL
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 游戏区域信息 -->
+
+        <div class="arena-info">
+
+            <span>GRID: 20 × 20</span>
+
+            <span id="speedInfo">
+
+                INTERVAL: 180ms
+
+            </span>
+
+            <span>SECTOR_01</span>
+
+        </div>
+
+
+        <!-- 游戏主要控制按钮 -->
+
+        <div class="button-group">
+
+            <button
+                type="button"
+                id="startButton"
+                class="neon-button"
+            >
+
+                ▶ 开始游戏
+
+            </button>
+
+            <button
+                type="button"
+                id="pauseButton"
+                class="neon-button yellow-button"
+                disabled
+            >
+
+                II 暂停
+
+            </button>
+
+            <button
+                type="button"
+                id="restartButton"
+                class="neon-button pink-button"
+                disabled
+            >
+
+                ↻ 重新开始
+
+            </button>
+
+        </div>
+
+
+        <!-- 移动端虚拟方向控制器 -->
+
+        <section class="touch-controls"
+                 aria-label="虚拟方向控制器">
+
+            <div class="touch-control-label">
+
+                NEON CONTROL PAD
+
+            </div>
+
+            <div class="direction-pad">
+
+                <button
+                    type="button"
+                    class="direction-button"
+                    data-direction="left"
+                    aria-label="向左移动"
+                    disabled
+                >
+
+                    ←
+
+                </button>
+
+                <button
+                    type="button"
+                    class="direction-button"
+                    data-direction="up"
+                    aria-label="向上移动"
+                    disabled
+                >
+
+                    ↑
+
+                </button>
+
+                <button
+                    type="button"
+                    class="direction-button"
+                    data-direction="down"
+                    aria-label="向下移动"
+                    disabled
+                >
+
+                    ↓
+
+                </button>
+
+                <button
+                    type="button"
+                    class="direction-button"
+                    data-direction="right"
+                    aria-label="向右移动"
+                    disabled
+                >
+
+                    →
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- 操作说明 -->
+
+        <div class="instructions">
+
+            <div class="desktop-instructions">
+
+                <span>↑ ↓ ← → / W A S D</span>
+
+                控制移动
+
+                ·
+
+                <span>SPACE / ESC</span>
+
+                暂停
+
+            </div>
+
+            <div class="mobile-instructions">
+
+                <span>SWIPE / D-PAD</span>
+
+                滑动游戏区域或点击方向按钮
+
+            </div>
+
+            <div>
+
+                8秒连击：
+
+                <span class="pink-text">
+
+                    +10 / +20 / +30 / +40 / +50
+
+                </span>
+
+            </div>
+
+            <div>
+
+                每50分提升一级 · 最快80ms
+
+            </div>
+
+        </div>
+
+
+        <!-- 本地数据状态 -->
+
+        <div id="storageStatus"
+             class="storage-status">
+
+            LOCAL DATA INITIALIZING
+
+        </div>
+
+
+        <!-- AI GAME LAB品牌标识 -->
+
+        <footer class="footer">
+
+            <div class="brand">
+
+                <span class="brand-symbol"
+                      aria-hidden="true">
+
+                    AI
+
+                </span>
+
+                <span>
+
+                    AI GAME LAB
+
+                </span>
+
+                <span class="brand-cn">
+
+                    | AI游戏实验室
+
+                </span>
+
+            </div>
+
+            <div class="build-info">
+
+                <span class="episode">
+
+                    EP.01
+
+                </span>
+
+                <span>·</span>
+
+                <span>CYBER ARCADE</span>
+
+                <span>·</span>
+
+                <span class="version">
+
+                    BUILD V5.0
+
+                </span>
+
+            </div>
+
+        </footer>
+
+    </main>
+
+
+    <script>
+
+        "use strict";
+
+
+        /* ========================================
+           21. 获取网页元素
+           ======================================== */
+
+        const get = id => document.getElementById(id);
+
+        const canvas = get("gameCanvas");
+
+        const ctx = canvas.getContext("2d", {
+            alpha: false
+        });
+
+        const canvasContainer = get("canvasContainer");
+
+        const arenaFrame = get("arenaFrame");
+
+        const scoreElement = get("score");
+
+        const highScoreElement = get("highScore");
+
+        const highScorePanel = get("highScorePanel");
+
+        const levelElement = get("level");
+
+        const levelPanel = get("levelPanel");
+
+        const comboElement = get("combo");
+
+        const comboPanel = get("comboPanel");
+
+        const comboTimeElement = get("comboTime");
+
+        const comboTimerFill = get("comboTimerFill");
+
+        const gameState = get("gameState");
+
+        const speedInfo = get("speedInfo");
+
+        const overlay = get("overlay");
+
+        const overlayTag = get("overlayTag");
+
+        const overlayTitle = get("overlayTitle");
+
+        const overlayMessage = get("overlayMessage");
+
+        const overlayDetail = get("overlayDetail");
+
+        const overlayButton = get("overlayButton");
+
+        const keyboardGuide = get("keyboardGuide");
+
+        const touchGuide = get("touchGuide");
+
+        const resultStats = get("resultStats");
+
+        const recordBadge = get("recordBadge");
+
+        const finalScoreElement = get("finalScore");
+
+        const finalHighScoreElement = get("finalHighScore");
+
+        const finalLevelElement = get("finalLevel");
+
+        const finalComboElement = get("finalCombo");
+
+        const levelNotice = get("levelNotice");
+
+        const levelNoticeDetail = get("levelNoticeDetail");
+
+        const recordNotice = get("recordNotice");
+
+        const recordNoticeDetail = get("recordNoticeDetail");
+
+        const countdownOverlay = get("countdownOverlay");
+
+        const countdownNumber = get("countdownNumber");
+
+        const startButton = get("startButton");
+
+        const restartButton = get("restartButton");
+
+        const pauseButton = get("pauseButton");
+
+        const topPauseButton = get("topPauseButton");
+
+        const soundButton = get("soundButton");
+
+        const storageStatus = get("storageStatus");
+
+        const directionButtons = Array.from(
+            document.querySelectorAll(".direction-button")
+        );
+
+
+        /* ========================================
+           22. 游戏配置
+           ======================================== */
+
+        const CONFIG = Object.freeze({
+
+            tileCount: 20,
+
+            initialSpeed: 180,
+
+            minimumSpeed: 80,
+
+            speedDecrease: 20,
+
+            levelScore: 50,
+
+            baseFoodScore: 10,
+
+            maximumFoodScore: 50,
+
+            comboDuration: 8000,
+
+            countdownDuration: 3000,
+
+            goDuration: 400,
+
+            maximumParticles: 180,
+
+            mobileMaximumParticles: 100,
+
+            maximumFloatingTexts: 12,
+
+            maximumTrails: 24,
+
+            collisionDuration: 650,
+
+            levelNoticeDuration: 1250,
+
+            recordNoticeDuration: 1500,
+
+            swipeThreshold: 18,
+
+            maximumFrameDelta: 50,
+
+            maximumSavedScore: 20000
+
+        });
+
+        const STATE = Object.freeze({
+
+            READY: "READY",
+
+            COUNTDOWN: "COUNTDOWN",
+
+            RUNNING: "RUNNING",
+
+            PAUSED: "PAUSED",
+
+            ENDING: "ENDING",
+
+            GAME_OVER: "GAME_OVER",
+
+            VICTORY: "VICTORY"
+
+        });
+
+        const DIRECTIONS = Object.freeze({
+
+            up: { x: 0, y: -1 },
+
+            down: { x: 0, y: 1 },
+
+            left: { x: -1, y: 0 },
+
+            right: { x: 1, y: 0 }
+
+        });
+
+        const STORAGE_KEYS = Object.freeze({
+
+            highScore: "cyberSnake.highScore",
+
+            soundEnabled: "cyberSnake.soundEnabled"
+
+        });
+
+        const tileCount = CONFIG.tileCount;
+
+        const gridSize = canvas.width / tileCount;
+
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
+
+        const isTouchDevice =
+
+            navigator.maxTouchPoints > 0 ||
+
+            window.matchMedia(
+                "(any-pointer: coarse)"
+            ).matches;
+
+        if (isTouchDevice) {
+
+            document.body.classList.add("touch-device");
+
+        }
+
+
+        /* ========================================
+           23. 游戏状态变量
+           ======================================== */
+
+        let state = STATE.READY;
+
+        let pausedFromState = STATE.RUNNING;
+
+        let snake = [];
+
+        let food = null;
+
+        let direction = { x: 1, y: 0 };
+
+        let nextDirection = { x: 1, y: 0 };
+
+        let directionLocked = false;
+
+        let score = 0;
+
+        let highScore = 0;
+
+        let sessionStartingHighScore = 0;
+
+        let newRecordThisGame = false;
+
+        let level = 1;
+
+        let combo = 0;
+
+        let maxCombo = 0;
+
+        let lastEatTime = null;
+
+        let moveInterval = CONFIG.initialSpeed;
+
+
+        // 游戏内部时间
+
+        let gameTime = 0;
+
+        let moveAccumulator = 0;
+
+        let lastFrameTime = null;
+
+
+        // 统一动画循环
+
+        let animationFrameId = null;
+
+        let loopGeneration = 0;
+
+        let gameSession = 0;
+
+        let audioActionToken = 0;
+
+
+        // 倒计时状态
+
+        let countdownElapsed = 0;
+
+        let lastCountdownLabel = "";
+
+
+        // 游戏结束状态
+
+        let endingElapsed = 0;
+
+        let pendingWin = false;
+
+
+        // 视觉特效
+
+        let particles = [];
+
+        let floatingTexts = [];
+
+        let trails = [];
+
+        let levelNoticeUntil = 0;
+
+        let recordNoticeUntil = 0;
+
+
+        // 音频状态
+
+        let soundEnabled = true;
+
+        let audioContext = null;
+
+        let masterGain = null;
+
+        const activeVoices = new Set();
+
+
+        // 数据保存状态
+
+        let storageAvailable = true;
+
+
+        // 触屏状态
+
+        let activeTouchId = null;
+
+        let touchStartX = 0;
+
+        let touchStartY = 0;
+
+
+        // 减少重复DOM更新
+
+        let previousComboTimeText = "";
+
+        let previousComboRatio = -1;
+
+
+        /* ========================================
+           24. 通用工具
+           ======================================== */
+
+        function clamp(value, minimum, maximum) {
+
+            return Math.max(
+                minimum,
+                Math.min(maximum, value)
+            );
+
+        }
+
+        function randomBetween(minimum, maximum) {
+
+            return minimum +
+                Math.random() * (maximum - minimum);
+
+        }
+
+        function samePosition(a, b) {
+
+            return a.x === b.x && a.y === b.y;
+
+        }
+
+        function formatNumber(value, digits) {
+
+            return String(value).padStart(digits, "0");
+
+        }
+
+        function getCellCenter(cell) {
+
+            return {
+
+                x: cell.x * gridSize + gridSize / 2,
+
+                y: cell.y * gridSize + gridSize / 2
+
+            };
+
+        }
+
+        function replayAnimation(element, className) {
+
+            element.classList.remove(className);
+
+            void element.offsetWidth;
+
+            element.classList.add(className);
+
+        }
+
+        function isActiveState() {
+
+            return (
+
+                state === STATE.COUNTDOWN ||
+
+                state === STATE.RUNNING ||
+
+                state === STATE.ENDING
+
+            );
+
+        }
+
+        function isValidSavedScore(value) {
+
+            return (
+
+                Number.isSafeInteger(value) &&
+
+                value >= 0 &&
+
+                value <= CONFIG.maximumSavedScore
+
+            );
+
+        }
+
+        function clearTouchState() {
+
+            activeTouchId = null;
+
+            directionButtons.forEach(button => {
+
+                button.classList.remove("pressed");
+
+            });
+
+        }
+
+
+        /* ========================================
+           25. LocalStorage安全读写
+           ======================================== */
+
+        function updateStorageStatus() {
+
+            storageStatus.textContent = storageAvailable
+
+                ? "LOCAL DATA // SAVE ENABLED"
+
+                : "SESSION DATA // MEMORY ONLY";
+
+        }
+
+        function initializeStorage() {
+
+            try {
+
+                const testKey =
+                    "cyberSnake.storageTest";
+
+                window.localStorage.setItem(
+                    testKey,
+                    "1"
+                );
+
+                window.localStorage.removeItem(
+                    testKey
+                );
+
+                storageAvailable = true;
+
+            } catch (error) {
+
+                storageAvailable = false;
+
+            }
+
+            updateStorageStatus();
+
+        }
+
+        function safeStorageRead(key) {
+
+            if (!storageAvailable) {
+
+                return null;
+
+            }
+
+            try {
+
+                return window.localStorage.getItem(key);
+
+            } catch (error) {
+
+                storageAvailable = false;
+
+                updateStorageStatus();
+
+                return null;
+
+            }
+
+        }
+
+        function safeStorageWrite(key, value) {
+
+            if (!storageAvailable) {
+
+                return false;
+
+            }
+
+            try {
+
+                window.localStorage.setItem(
+                    key,
+                    String(value)
+                );
+
+                return true;
+
+            } catch (error) {
+
+                storageAvailable = false;
+
+                updateStorageStatus();
+
+                return false;
+
+            }
+
+        }
+
+        function refreshSavedHighScore() {
+
+            const savedValue = safeStorageRead(
+                STORAGE_KEYS.highScore
+            );
+
+            if (savedValue === null) {
+
+                return;
+
+            }
+
+            const parsedScore = Number(savedValue);
+
+            if (isValidSavedScore(parsedScore)) {
+
+                highScore = Math.max(
+                    highScore,
+                    parsedScore
+                );
+
+            }
+
+        }
+
+        function loadSavedData() {
+
+            refreshSavedHighScore();
+
+            const savedSound = safeStorageRead(
+                STORAGE_KEYS.soundEnabled
+            );
+
+            soundEnabled = savedSound !== "false";
+
+        }
+
+        function saveHighScore() {
+
+            refreshSavedHighScore();
+
+            safeStorageWrite(
+                STORAGE_KEYS.highScore,
+                highScore
+            );
+
+        }
+
+        function saveSoundPreference() {
+
+            safeStorageWrite(
+                STORAGE_KEYS.soundEnabled,
+                soundEnabled
+            );
+
+        }
+
+        window.addEventListener("storage", event => {
+
+            if (
+
+                event.key === STORAGE_KEYS.highScore &&
+
+                event.newValue !== null
+
+            ) {
+
+                const incomingScore =
+                    Number(event.newValue);
+
+                if (
+
+                    isValidSavedScore(incomingScore) &&
+
+                    incomingScore > highScore
+
+                ) {
+
+                    highScore = incomingScore;
+
+                    updateDashboard();
+
+                    finalHighScoreElement.textContent =
+                        highScore;
+
+                }
+
+            }
+
+        });
+
+
+        /* ========================================
+           26. 历史最高分系统
+           ======================================== */
+
+        function updateHighScore() {
+
+            if (score <= highScore) {
+
+                return false;
+
+            }
+
+            refreshSavedHighScore();
+
+            if (score <= highScore) {
+
+                return false;
+
+            }
+
+            highScore = score;
+
+            saveHighScore();
+
+            if (
+
+                !newRecordThisGame &&
+
+                score > sessionStartingHighScore
+
+            ) {
+
+                newRecordThisGame = true;
+
+                recordNoticeUntil =
+
+                    gameTime +
+                    CONFIG.recordNoticeDuration;
+
+                recordNoticeDetail.textContent =
+
+                    "HIGH SCORE // " + highScore;
+
+                replayAnimation(
+                    highScorePanel,
+                    "record-flash"
+                );
+
+                return true;
+
+            }
+
+            return false;
+
+        }
+
+
+        /* ========================================
+           27. Web Audio API初始化
+           ======================================== */
+
+        function initializeAudio() {
+
+            if (!soundEnabled) {
+
+                return Promise.resolve(false);
+
+            }
+
+            try {
+
+                const AudioContextClass =
+
+                    window.AudioContext ||
+
+                    window.webkitAudioContext;
+
+                if (!AudioContextClass) {
+
+                    soundEnabled = false;
+
+                    updateSoundButton();
+
+                    return Promise.resolve(false);
+
+                }
+
+                if (
+
+                    !audioContext ||
+
+                    audioContext.state === "closed"
+
+                ) {
+
+                    audioContext = new AudioContextClass();
+
+                    masterGain = audioContext.createGain();
+
+                    masterGain.gain.value = 0.22;
+
+                    masterGain.connect(
+                        audioContext.destination
+                    );
+
+                }
+
+                if (audioContext.state !== "running") {
+
+                    return audioContext.resume()
+
+                        .then(() => {
+
+                            return (
+
+                                audioContext.state ===
+                                "running"
+
+                            );
+
+                        })
+
+                        .catch(() => false);
+
+                }
+
+                return Promise.resolve(true);
+
+            } catch (error) {
+
+                return Promise.resolve(false);
+
+            }
+
+        }
+
+
+        /* ========================================
+           28. 电子音效生成器
+           ======================================== */
+
+        function playTone(
+
+            startFrequency,
+
+            endFrequency,
+
+            duration,
+
+            type = "sine",
+
+            volume = 0.25,
+
+            delay = 0
+
+        ) {
+
+            if (
+
+                !soundEnabled ||
+
+                !audioContext ||
+
+                !masterGain ||
+
+                audioContext.state !== "running" ||
+
+                document.hidden ||
+
+                activeVoices.size >= 20
+
+            ) {
+
+                return;
+
+            }
+
+            let oscillator = null;
+
+            let gain = null;
+
+            let voice = null;
+
+            try {
+
+                oscillator =
+                    audioContext.createOscillator();
+
+                gain =
+                    audioContext.createGain();
+
+                const startTime =
+                    audioContext.currentTime + delay;
+
+                const endTime =
+                    startTime + duration;
+
+                oscillator.type = type;
+
+                oscillator.frequency.setValueAtTime(
+
+                    Math.max(1, startFrequency),
+
+                    startTime
+
+                );
+
+                oscillator.frequency.exponentialRampToValueAtTime(
+
+                    Math.max(1, endFrequency),
+
+                    endTime
+
+                );
+
+                gain.gain.setValueAtTime(
+
+                    0.0001,
+
+                    startTime
+
+                );
+
+                gain.gain.exponentialRampToValueAtTime(
+
+                    Math.max(0.0001, volume),
+
+                    startTime +
+                    Math.min(0.015, duration / 3)
+
+                );
+
+                gain.gain.exponentialRampToValueAtTime(
+
+                    0.0001,
+
+                    endTime
+
+                );
+
+                oscillator.connect(gain);
+
+                gain.connect(masterGain);
+
+                voice = { oscillator, gain };
+
+                activeVoices.add(voice);
+
+                oscillator.onended = () => {
+
+                    activeVoices.delete(voice);
+
+                    try {
+
+                        oscillator.disconnect();
+
+                        gain.disconnect();
+
+                    } catch (error) {
+
+                        // 节点已经断开
+
+                    }
+
+                };
+
+                oscillator.start(startTime);
+
+                oscillator.stop(endTime + 0.02);
+
+            } catch (error) {
+
+                if (voice) {
+
+                    activeVoices.delete(voice);
+
+                }
+
+                try {
+
+                    if (oscillator) {
+
+                        oscillator.disconnect();
+
+                    }
+
+                    if (gain) {
+
+                        gain.disconnect();
+
+                    }
+
+                } catch (cleanupError) {
+
+                    // 忽略已经断开的节点
+
+                }
+
+            }
+
+        }
+
+        function stopAllSounds() {
+
+            activeVoices.forEach(voice => {
+
+                try {
+
+                    voice.gain.disconnect();
+
+                } catch (error) {
+
+                    // 已断开
+
+                }
+
+                try {
+
+                    voice.oscillator.stop();
+
+                } catch (error) {
+
+                    // 已结束
+
+                }
+
+                try {
+
+                    voice.oscillator.disconnect();
+
+                } catch (error) {
+
+                    // 已断开
+
+                }
+
+            });
+
+            activeVoices.clear();
+
+        }
+
+
+        /* ========================================
+           29. 游戏音效库
+           ======================================== */
+
+        function playCountdownSound(label) {
+
+            if (label === "GO") {
+
+                playTone(
+                    660, 990, 0.16,
+                    "triangle", 0.25
+                );
+
+                playTone(
+                    990, 1320, 0.18,
+                    "sine", 0.22, 0.10
+                );
+
+                return;
+
+            }
+
+            const frequency =
+
+                label === "3" ? 330 :
+
+                label === "2" ? 440 :
+
+                550;
+
+            playTone(
+
+                frequency,
+
+                frequency * 1.15,
+
+                0.11,
+
+                "triangle",
+
+                0.24
+
+            );
+
+        }
+
+        function playStartSound() {
+
+            playTone(
+                220, 330, 0.12,
+                "triangle", 0.22
+            );
+
+            playTone(
+                330, 440, 0.12,
+                "triangle", 0.22, 0.10
+            );
+
+            playTone(
+                440, 660, 0.15,
+                "triangle", 0.25, 0.20
+            );
+
+        }
+
+        function playEatSound() {
+
+            playTone(
+                500, 850, 0.11,
+                "sine", 0.35
+            );
+
+            playTone(
+                900, 1200, 0.08,
+                "triangle", 0.12, 0.04
+            );
+
+        }
+
+        function playComboSound(comboCount) {
+
+            const frequency =
+
+                480 + Math.min(comboCount, 10) * 45;
+
+            playTone(
+
+                frequency,
+
+                frequency * 1.4,
+
+                0.13,
+
+                "triangle",
+
+                0.30
+
+            );
+
+            playTone(
+
+                frequency * 1.5,
+
+                frequency * 2,
+
+                0.12,
+
+                "sine",
+
+                0.22,
+
+                0.08
+
+            );
+
+            playTone(
+
+                frequency * 2,
+
+                frequency * 2.2,
+
+                0.10,
+
+                "triangle",
+
+                0.15,
+
+                0.16
+
+            );
+
+        }
+
+        function playLevelUpSound() {
+
+            const notes = [
+
+                523.25,
+
+                659.25,
+
+                783.99,
+
+                1046.50
+
+            ];
+
+            notes.forEach((frequency, index) => {
+
+                playTone(
+
+                    frequency,
+
+                    frequency * 1.03,
+
+                    0.22,
+
+                    "triangle",
+
+                    0.25,
+
+                    index * 0.09
+
+                );
+
+            });
+
+        }
+
+        function playRecordSound() {
+
+            playTone(
+                660, 880, 0.12,
+                "triangle", 0.20
+            );
+
+            playTone(
+                880, 1320, 0.18,
+                "sine", 0.25, 0.10
+            );
+
+        }
+
+        function playGameOverSound() {
+
+            playTone(
+                280, 120, 0.30,
+                "triangle", 0.35
+            );
+
+            playTone(
+                160, 65, 0.38,
+                "sawtooth", 0.10, 0.12
+            );
+
+            playTone(
+                90, 40, 0.45,
+                "sine", 0.25, 0.25
+            );
+
+        }
+
+        function playVictorySound() {
+
+            [
+
+                523.25,
+
+                659.25,
+
+                783.99,
+
+                1046.50,
+
+                1318.51
+
+            ].forEach((frequency, index) => {
+
+                playTone(
+
+                    frequency,
+
+                    frequency,
+
+                    0.25,
+
+                    "triangle",
+
+                    0.25,
+
+                    index * 0.12
+
+                );
+
+            });
+
+        }
+
+        function playResumeSound() {
+
+            playTone(
+                440, 660, 0.10,
+                "triangle", 0.18
+            );
+
+            playTone(
+                660, 880, 0.10,
+                "sine", 0.20, 0.08
+            );
+
+        }
+
+
+        /* ========================================
+           30. 音效开关
+           ======================================== */
+
+        function updateSoundButton() {
+
+            soundButton.textContent = soundEnabled
+
+                ? "SOUND: ON"
+
+                : "SOUND: OFF";
+
+            soundButton.classList.toggle(
+
+                "muted",
+
+                !soundEnabled
+
+            );
+
+            soundButton.setAttribute(
+
+                "aria-pressed",
+
+                String(soundEnabled)
+
+            );
+
+            soundButton.setAttribute(
+
+                "aria-label",
+
+                soundEnabled
+
+                    ? "关闭游戏音效"
+
+                    : "开启游戏音效"
+
+            );
+
+        }
+
+        function toggleSound() {
+
+            soundEnabled = !soundEnabled;
+
+            audioActionToken += 1;
+
+            const currentToken = audioActionToken;
+
+            updateSoundButton();
+
+            saveSoundPreference();
+
+            if (!soundEnabled) {
+
+                stopAllSounds();
+
+                soundButton.blur();
+
+                return;
+
+            }
+
+            initializeAudio().then(ready => {
+
+                if (
+
+                    ready &&
+
+                    soundEnabled &&
+
+                    currentToken === audioActionToken &&
+
+                    state !== STATE.PAUSED &&
+
+                    !document.hidden
+
+                ) {
+
+                    playTone(
+
+                        440,
+
+                        660,
+
+                        0.12,
+
+                        "sine",
+
+                        0.25
+
+                    );
+
+                }
+
+            });
+
+            soundButton.blur();
+
+        }
+
+
+        /* ========================================
+           31. 随机食物生成
+           ======================================== */
+
+        function generateFood() {
+
+            const occupiedCells = new Set();
+
+            for (const segment of snake) {
+
+                occupiedCells.add(
+
+                    segment.y * tileCount +
+                    segment.x
+
+                );
+
+            }
+
+            const emptyCells = [];
+
+            for (let y = 0; y < tileCount; y++) {
+
+                for (let x = 0; x < tileCount; x++) {
+
+                    const index =
+                        y * tileCount + x;
+
+                    if (!occupiedCells.has(index)) {
+
+                        emptyCells.push({ x, y });
+
+                    }
+
+                }
+
+            }
+
+            if (emptyCells.length === 0) {
+
+                return null;
+
+            }
+
+            const randomIndex = Math.floor(
+
+                Math.random() * emptyCells.length
+
+            );
+
+            return emptyCells[randomIndex];
+
+        }
+
+
+        /* ========================================
+           32. 游戏仪表盘更新
+           ======================================== */
+
+        function updateDashboard() {
+
+            scoreElement.textContent =
+                formatNumber(score, 4);
+
+            highScoreElement.textContent =
+                formatNumber(highScore, 4);
+
+            levelElement.textContent =
+                formatNumber(level, 2);
+
+            comboElement.textContent =
+                "×" + combo;
+
+            comboPanel.classList.toggle(
+
+                "combo-hot",
+
+                combo >= 3
+
+            );
+
+            speedInfo.textContent =
+
+                "INTERVAL: " + moveInterval + "ms";
+
+        }
+
+        function updateComboTimer(force = false) {
+
+            let remaining = 0;
+
+            if (
+
+                combo > 0 &&
+
+                lastEatTime !== null
+
+            ) {
+
+                remaining = clamp(
+
+                    CONFIG.comboDuration -
+                    (gameTime - lastEatTime),
+
+                    0,
+
+                    CONFIG.comboDuration
+
+                );
+
+            }
+
+            const ratio =
+
+                remaining / CONFIG.comboDuration;
+
+            const timeText =
+
+                (remaining / 1000).toFixed(1) + "s";
+
+            if (
+
+                force ||
+
+                Math.abs(
+                    ratio - previousComboRatio
+                ) > 0.001 ||
+
+                ratio === 0
+
+            ) {
+
+                comboTimerFill.style.transform =
+
+                    `scaleX(${ratio})`;
+
+                previousComboRatio = ratio;
+
+            }
+
+            if (
+
+                force ||
+
+                timeText !== previousComboTimeText
+
+            ) {
+
+                comboTimeElement.textContent =
+                    timeText;
+
+                previousComboTimeText = timeText;
+
+            }
+
+        }
+
+
+        /* ========================================
+           33. 游戏状态及按钮管理
+           ======================================== */
+
+        function updateStateUI() {
+
+            gameState.classList.remove(
+
+                "paused",
+
+                "danger"
+
+            );
+
+            switch (state) {
+
+                case STATE.READY:
+
+                    gameState.textContent = "STANDBY";
+
+                    break;
+
+                case STATE.COUNTDOWN:
+
+                    gameState.textContent = "READY";
+
+                    break;
+
+                case STATE.RUNNING:
+
+                    gameState.textContent = "ACTIVE";
+
+                    break;
+
+                case STATE.PAUSED:
+
+                    gameState.textContent = "PAUSED";
+
+                    gameState.classList.add("paused");
+
+                    break;
+
+                case STATE.ENDING:
+
+                    gameState.textContent =
+
+                        pendingWin
+                            ? "VICTORY"
+                            : "OFFLINE";
+
+                    if (!pendingWin) {
+
+                        gameState.classList.add("danger");
+
+                    }
+
+                    break;
+
+                case STATE.GAME_OVER:
+
+                    gameState.textContent = "OFFLINE";
+
+                    gameState.classList.add("danger");
+
+                    break;
+
+                case STATE.VICTORY:
+
+                    gameState.textContent = "VICTORY";
+
+                    break;
+
+            }
+
+            const canPause =
+
+                state === STATE.COUNTDOWN ||
+
+                state === STATE.RUNNING ||
+
+                state === STATE.PAUSED;
+
+            startButton.disabled = !(
+
+                state === STATE.READY ||
+
+                state === STATE.GAME_OVER ||
+
+                state === STATE.VICTORY
+
+            );
+
+            restartButton.disabled =
+
+                state === STATE.READY ||
+
+                state === STATE.COUNTDOWN ||
+
+                state === STATE.ENDING;
+
+            pauseButton.disabled = !canPause;
+
+            topPauseButton.disabled = !canPause;
+
+            pauseButton.textContent =
+
+                state === STATE.PAUSED
+
+                    ? "▶ 继续"
+
+                    : "II 暂停";
+
+            topPauseButton.textContent =
+
+                state === STATE.PAUSED
+
+                    ? "▶ RESUME"
+
+                    : "II PAUSE";
+
+            directionButtons.forEach(button => {
+
+                button.disabled =
+
+                    state !== STATE.RUNNING;
+
+                button.classList.remove("pressed");
+
+            });
+
+        }
+
+
+        /* ========================================
+           34. 连击系统
+           ======================================== */
+
+        function expireCombo() {
+
+            if (
+
+                combo > 0 &&
+
+                lastEatTime !== null &&
+
+                gameTime - lastEatTime >
+                CONFIG.comboDuration
+
+            ) {
+
+                combo = 0;
+
+                lastEatTime = null;
+
+                updateDashboard();
+
+            }
+
+        }
+
+        function calculateComboReward() {
+
+            if (
+
+                lastEatTime !== null &&
+
+                gameTime - lastEatTime <=
+                CONFIG.comboDuration
+
+            ) {
+
+                combo += 1;
+
+            } else {
+
+                combo = 1;
+
+            }
+
+            lastEatTime = gameTime;
+
+            maxCombo = Math.max(
+
+                maxCombo,
+
+                combo
+
+            );
+
+            return Math.min(
+
+                combo * CONFIG.baseFoodScore,
+
+                CONFIG.maximumFoodScore
+
+            );
+
+        }
+
+
+        /* ========================================
+           35. 动态难度系统
+           ======================================== */
+
+        function updateLevel() {
+
+            const previousLevel = level;
+
+            level =
+
+                1 + Math.floor(
+                    score / CONFIG.levelScore
+                );
+
+            moveInterval = Math.max(
+
+                CONFIG.minimumSpeed,
+
+                CONFIG.initialSpeed -
+
+                (level - 1) * CONFIG.speedDecrease
+
+            );
+
+            const hasLeveledUp =
+
+                level > previousLevel;
+
+            if (hasLeveledUp) {
+
+                levelNoticeUntil =
+
+                    gameTime +
+                    CONFIG.levelNoticeDuration;
+
+                levelNoticeDetail.textContent =
+
+                    "LEVEL " +
+
+                    formatNumber(level, 2) +
+
+                    " // " +
+
+                    moveInterval +
+
+                    "ms";
+
+                replayAnimation(
+
+                    levelPanel,
+
+                    "level-flash"
+
+                );
+
+            }
+
+            return hasLeveledUp;
+
+        }
+
+
+        /* ========================================
+           36. 动态通知
+           ======================================== */
+
+        function renderNotice(
+
+            element,
+
+            until,
+
+            duration
+
+        ) {
+
+            const remaining = until - gameTime;
+
+            if (remaining <= 0) {
+
+                if (element.style.opacity !== "0") {
+
+                    element.style.opacity = "0";
+
+                }
+
+                return;
+
+            }
+
+            const progress = clamp(
+
+                1 - remaining / duration,
+
+                0,
+
+                1
+
+            );
+
+            let opacity = 1;
+
+            if (progress < 0.12) {
+
+                opacity = progress / 0.12;
+
+            } else if (progress > 0.7) {
+
+                opacity = (1 - progress) / 0.3;
+
+            }
+
+            element.style.opacity = String(
+
+                clamp(opacity, 0, 1)
+
+            );
+
+            const offset = reducedMotion.matches
+
+                ? 0
+
+                : -progress * 12;
+
+            element.style.transform =
+
+                `translate(-50%, ${offset}px)`;
+
+        }
+
+        function updateNotices() {
+
+            renderNotice(
+
+                levelNotice,
+
+                levelNoticeUntil,
+
+                CONFIG.levelNoticeDuration
+
+            );
+
+            renderNotice(
+
+                recordNotice,
+
+                recordNoticeUntil,
+
+                CONFIG.recordNoticeDuration
+
+            );
+
+        }
+
+        function clearNotices() {
+
+            levelNoticeUntil = 0;
+
+            recordNoticeUntil = 0;
+
+            levelNotice.style.opacity = "0";
+
+            recordNotice.style.opacity = "0";
+
+        }
+
+
+        /* ========================================
+           37. 粒子爆炸特效
+           ======================================== */
+
+        function createFoodExplosion(
+
+            cell,
+
+            comboCount
+
+        ) {
+
+            const center = getCellCenter(cell);
+
+            let particleCount =
+
+                comboCount >= 3 ? 30 : 18;
+
+            if (isTouchDevice) {
+
+                particleCount =
+
+                    comboCount >= 3 ? 20 : 12;
+
+            }
+
+            if (reducedMotion.matches) {
+
+                particleCount = 5;
+
+            }
+
+            for (let i = 0; i < particleCount; i++) {
+
+                const angle =
+
+                    Math.random() * Math.PI * 2;
+
+                const speed =
+
+                    randomBetween(35, 125);
+
+                const lifetime =
+
+                    randomBetween(0.35, 0.75);
+
+                particles.push({
+
+                    x: center.x,
+
+                    y: center.y,
+
+                    vx: Math.cos(angle) * speed,
+
+                    vy: Math.sin(angle) * speed,
+
+                    life: lifetime,
+
+                    maxLife: lifetime,
+
+                    size: randomBetween(1.2, 3),
+
+                    color: i % 2 === 0
+
+                        ? "#00f5ff"
+
+                        : "#ff2d95"
+
+                });
+
+            }
+
+            const maximumParticles = isTouchDevice
+
+                ? CONFIG.mobileMaximumParticles
+
+                : CONFIG.maximumParticles;
+
+            if (particles.length > maximumParticles) {
+
+                particles.splice(
+
+                    0,
+
+                    particles.length - maximumParticles
+
+                );
+
+            }
+
+        }
+
+
+        /* ========================================
+           38. 漂浮得分及拖尾
+           ======================================== */
+
+        function createFloatingScore(cell, reward) {
+
+            const center = getCellCenter(cell);
+
+            floatingTexts.push({
+
+                x: clamp(
+
+                    center.x,
+
+                    42,
+
+                    canvas.width - 42
+
+                ),
+
+                y: clamp(
+
+                    center.y - 8,
+
+                    38,
+
+                    canvas.height - 20
+
+                ),
+
+                text: "+" + reward,
+
+                subtext: combo >= 3
+
+                    ? "COMBO ×" + combo
+
+                    : "",
+
+                life: 0.9,
+
+                maxLife: 0.9,
+
+                color: combo >= 3
+
+                    ? "#ff79c4"
+
+                    : "#d9ffff"
+
+            });
+
+            if (
+
+                floatingTexts.length >
+                CONFIG.maximumFloatingTexts
+
+            ) {
+
+                floatingTexts.splice(
+
+                    0,
+
+                    floatingTexts.length -
+                    CONFIG.maximumFloatingTexts
+
+                );
+
+            }
+
+        }
+
+        function createTrail(cell) {
+
+            if (reducedMotion.matches) {
+
+                return;
+
+            }
+
+            const center = getCellCenter(cell);
+
+            trails.push({
+
+                x: center.x,
+
+                y: center.y,
+
+                life: 0.32,
+
+                maxLife: 0.32
+
+            });
+
+            if (trails.length > CONFIG.maximumTrails) {
+
+                trails.splice(
+
+                    0,
+
+                    trails.length - CONFIG.maximumTrails
+
+                );
+
+            }
+
+        }
+
+
+        /* ========================================
+           39. 更新视觉特效
+           ======================================== */
+
+        function updateEffects(deltaTime) {
+
+            const damping = Math.pow(
+
+                0.15,
+
+                deltaTime
+
+            );
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+
+                const particle = particles[i];
+
+                particle.life -= deltaTime;
+
+                if (particle.life <= 0) {
+
+                    particles.splice(i, 1);
+
+                    continue;
+
+                }
+
+                particle.x += particle.vx * deltaTime;
+
+                particle.y += particle.vy * deltaTime;
+
+                particle.vx *= damping;
+
+                particle.vy *= damping;
+
+            }
+
+            for (
+
+                let i = floatingTexts.length - 1;
+
+                i >= 0;
+
+                i--
+
+            ) {
+
+                const text = floatingTexts[i];
+
+                text.life -= deltaTime;
+
+                if (text.life <= 0) {
+
+                    floatingTexts.splice(i, 1);
+
+                    continue;
+
+                }
+
+                if (!reducedMotion.matches) {
+
+                    text.y -= 32 * deltaTime;
+
+                }
+
+            }
+
+            for (let i = trails.length - 1; i >= 0; i--) {
+
+                trails[i].life -= deltaTime;
+
+                if (trails[i].life <= 0) {
+
+                    trails.splice(i, 1);
+
+                }
+
+            }
+
+        }
+
+
+        /* ========================================
+           40. Canvas圆角绘制工具
+           ======================================== */
+
+        function roundedRect(
+
+            context,
+
+            x,
+
+            y,
+
+            width,
+
+            height,
+
+            radius
+
+        ) {
+
+            const r = Math.min(
+
+                radius,
+
+                width / 2,
+
+                height / 2
+
+            );
+
+            context.beginPath();
+
+            context.moveTo(x + r, y);
+
+            context.lineTo(x + width - r, y);
+
+            context.quadraticCurveTo(
+
+                x + width,
+
+                y,
+
+                x + width,
+
+                y + r
+
+            );
+
+            context.lineTo(
+
+                x + width,
+
+                y + height - r
+
+            );
+
+            context.quadraticCurveTo(
+
+                x + width,
+
+                y + height,
+
+                x + width - r,
+
+                y + height
+
+            );
+
+            context.lineTo(
+
+                x + r,
+
+                y + height
+
+            );
+
+            context.quadraticCurveTo(
+
+                x,
+
+                y + height,
+
+                x,
+
+                y + height - r
+
+            );
+
+            context.lineTo(x, y + r);
+
+            context.quadraticCurveTo(
+
+                x,
+
+                y,
+
+                x + r,
+
+                y
+
+            );
+
+            context.closePath();
+
+        }
+
+
+        /* ========================================
+           41. 科技网格背景缓存
+           ======================================== */
+
+        const backgroundCanvas =
+
+            document.createElement("canvas");
+
+        backgroundCanvas.width = canvas.width;
+
+        backgroundCanvas.height = canvas.height;
+
+        const backgroundCtx =
+
+            backgroundCanvas.getContext("2d");
+
+        function buildGridBackground() {
+
+            const gradient =
+
+                backgroundCtx.createRadialGradient(
+
+                    canvas.width / 2,
+
+                    canvas.height / 2,
+
+                    0,
+
+                    canvas.width / 2,
+
+                    canvas.height / 2,
+
+                    canvas.width * 0.75
+
+                );
+
+            gradient.addColorStop(0, "#0b1930");
+
+            gradient.addColorStop(1, "#050a17");
+
+            backgroundCtx.fillStyle = gradient;
+
+            backgroundCtx.fillRect(
+
+                0,
+
+                0,
+
+                canvas.width,
+
+                canvas.height
+
+            );
+
+            backgroundCtx.strokeStyle =
+
+                "rgba(32, 102, 153, 0.17)";
+
+            backgroundCtx.lineWidth = 1;
+
+            backgroundCtx.beginPath();
+
+            for (let i = 1; i < tileCount; i++) {
+
+                const position = i * gridSize;
+
+                backgroundCtx.moveTo(position, 0);
+
+                backgroundCtx.lineTo(
+
+                    position,
+
+                    canvas.height
+
+                );
+
+                backgroundCtx.moveTo(0, position);
+
+                backgroundCtx.lineTo(
+
+                    canvas.width,
+
+                    position
+
+                );
+
+            }
+
+            backgroundCtx.stroke();
+
+            backgroundCtx.strokeStyle =
+
+                "rgba(0, 170, 220, 0.12)";
+
+            backgroundCtx.beginPath();
+
+            for (let i = 5; i < tileCount; i += 5) {
+
+                const position = i * gridSize;
+
+                backgroundCtx.moveTo(position, 0);
+
+                backgroundCtx.lineTo(
+
+                    position,
+
+                    canvas.height
+
+                );
+
+                backgroundCtx.moveTo(0, position);
+
+                backgroundCtx.lineTo(
+
+                    canvas.width,
+
+                    position
+
+                );
+
+            }
+
+            backgroundCtx.stroke();
+
+        }
+
+
+        /* ========================================
+           42. 蛇身纹理缓存
+
+           预先生成不同颜色的蛇身纹理，
+           避免每一帧为每个蛇身重新计算渐变。
+           ======================================== */
+
+        const bodySprites = [];
+
+        const spritePadding = 8;
+
+        function buildSnakeSprites() {
+
+            bodySprites.length = 0;
+
+            const spriteCount = 12;
+
+            const spriteSize =
+
+                gridSize + spritePadding * 2;
+
+            for (let i = 0; i < spriteCount; i++) {
+
+                const sprite =
+
+                    document.createElement("canvas");
+
+                sprite.width = spriteSize;
+
+                sprite.height = spriteSize;
+
+                const spriteCtx =
+
+                    sprite.getContext("2d");
+
+                const progress =
+
+                    i / (spriteCount - 1);
+
+                const hue = 165 + progress * 15;
+
+                const lightness =
+
+                    53 - progress * 15;
+
+                const gradient =
+
+                    spriteCtx.createLinearGradient(
+
+                        spritePadding,
+
+                        spritePadding,
+
+                        spritePadding + gridSize,
+
+                        spritePadding + gridSize
+
+                    );
+
+                gradient.addColorStop(
+
+                    0,
+
+                    `hsl(${hue}, 100%, ${lightness}%)`
+
+                );
+
+                gradient.addColorStop(
+
+                    1,
+
+                    `hsl(${hue + 8}, 95%, ${lightness - 13}%)`
+
+                );
+
+                spriteCtx.shadowColor = "#00ffc3";
+
+                spriteCtx.shadowBlur =
+
+                    isTouchDevice ? 4 : 7;
+
+                spriteCtx.fillStyle = gradient;
+
+                roundedRect(
+
+                    spriteCtx,
+
+                    spritePadding + 1.5,
+
+                    spritePadding + 1.5,
+
+                    gridSize - 3,
+
+                    gridSize - 3,
+
+                    5
+
+                );
+
+                spriteCtx.fill();
+
+                spriteCtx.shadowBlur = 0;
+
+                spriteCtx.fillStyle =
+
+                    "rgba(220, 255, 255, 0.18)";
+
+                roundedRect(
+
+                    spriteCtx,
+
+                    spritePadding + 5,
+
+                    spritePadding + 4,
+
+                    gridSize - 10,
+
+                    3,
+
+                    1.5
+
+                );
+
+                spriteCtx.fill();
+
+                bodySprites.push(sprite);
+
+            }
+
+        }
+
+
+        /* ========================================
+           43. 绘制霓虹拖尾
+           ======================================== */
+
+        function drawTrails() {
+
+            if (trails.length === 0) {
+
+                return;
+
+            }
+
+            ctx.save();
+
+            ctx.fillStyle = "#00ffc3";
+
+            ctx.shadowColor = "#00ffc3";
+
+            ctx.shadowBlur =
+
+                isTouchDevice ? 4 : 8;
+
+            const size = gridSize * 0.70;
+
+            for (const trail of trails) {
+
+                const alpha =
+
+                    trail.life / trail.maxLife;
+
+                ctx.globalAlpha = alpha * 0.20;
+
+                roundedRect(
+
+                    ctx,
+
+                    trail.x - size / 2,
+
+                    trail.y - size / 2,
+
+                    size,
+
+                    size,
+
+                    5
+
+                );
+
+                ctx.fill();
+
+            }
+
+            ctx.restore();
+
+        }
+
+
+        /* ========================================
+           44. 绘制蛇身
+           ======================================== */
+
+        function drawSnake() {
+
+            if (snake.length === 0) {
+
+                return;
+
+            }
+
+            for (let i = snake.length - 1; i >= 1; i--) {
+
+                const segment = snake[i];
+
+                const progress =
+
+                    i / Math.max(1, snake.length - 1);
+
+                const spriteIndex = clamp(
+
+                    Math.round(
+
+                        progress *
+                        (bodySprites.length - 1)
+
+                    ),
+
+                    0,
+
+                    bodySprites.length - 1
+
+                );
+
+                const sprite = bodySprites[spriteIndex];
+
+                if (sprite) {
+
+                    ctx.drawImage(
+
+                        sprite,
+
+                        segment.x * gridSize -
+                        spritePadding,
+
+                        segment.y * gridSize -
+                        spritePadding
+
+                    );
+
+                }
+
+            }
+
+            drawSnakeHead(
+
+                snake[0].x * gridSize,
+
+                snake[0].y * gridSize
+
+            );
+
+        }
+
+
+        /* ========================================
+           45. 绘制方向感应蛇头
+           ======================================== */
+
+        function drawSnakeHead(x, y) {
+
+            ctx.save();
+
+            const centerX = x + gridSize / 2;
+
+            const centerY = y + gridSize / 2;
+
+            const angle = Math.atan2(
+
+                direction.y,
+
+                direction.x
+
+            );
+
+            ctx.translate(centerX, centerY);
+
+            ctx.rotate(angle);
+
+            const gradient = ctx.createLinearGradient(
+
+                -gridSize / 2,
+
+                -gridSize / 2,
+
+                gridSize / 2,
+
+                gridSize / 2
+
+            );
+
+            gradient.addColorStop(0, "#d9ffff");
+
+            gradient.addColorStop(0.4, "#00fff0");
+
+            gradient.addColorStop(1, "#00b8b5");
+
+            ctx.shadowColor = "#00f5ff";
+
+            ctx.shadowBlur = combo >= 3 ? 16 : 13;
+
+            ctx.fillStyle = gradient;
+
+            roundedRect(
+
+                ctx,
+
+                -gridSize / 2 + 1,
+
+                -gridSize / 2 + 1,
+
+                gridSize - 2,
+
+                gridSize - 2,
+
+                6
+
+            );
+
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = "#04202c";
+
+            roundedRect(ctx, 3, -6, 5, 4, 1.5);
+
+            ctx.fill();
+
+            roundedRect(ctx, 3, 2, 5, 4, 1.5);
+
+            ctx.fill();
+
+            ctx.strokeStyle =
+
+                "rgba(255, 255, 255, 0.8)";
+
+            ctx.lineWidth = 1.5;
+
+            ctx.beginPath();
+
+            ctx.moveTo(-5, -3);
+
+            ctx.lineTo(-2, 0);
+
+            ctx.lineTo(-5, 3);
+
+            ctx.stroke();
+
+            ctx.restore();
+
+        }
+
+
+        /* ========================================
+           46. 绘制动态能量球
+           ======================================== */
+
+        function drawFood(timestamp) {
+
+            if (food === null) {
+
+                return;
+
+            }
+
+            const center = getCellCenter(food);
+
+            const centerX = center.x;
+
+            const centerY = center.y;
+
+            const pulse = reducedMotion.matches
+
+                ? 0.5
+
+                : (Math.sin(timestamp / 260) + 1) / 2;
+
+            const radius = 5.5 + pulse * 1.4;
+
+            ctx.save();
+
+            const glow = ctx.createRadialGradient(
+
+                centerX,
+
+                centerY,
+
+                1,
+
+                centerX,
+
+                centerY,
+
+                14
+
+            );
+
+            glow.addColorStop(
+
+                0,
+
+                `rgba(255, 45, 149, ${0.5 + pulse * 0.2})`
+
+            );
+
+            glow.addColorStop(
+
+                1,
+
+                "rgba(255, 45, 149, 0)"
+
+            );
+
+            ctx.fillStyle = glow;
+
+            ctx.beginPath();
+
+            ctx.arc(
+
+                centerX,
+
+                centerY,
+
+                14,
+
+                0,
+
+                Math.PI * 2
+
+            );
+
+            ctx.fill();
+
+            ctx.strokeStyle =
+
+                `rgba(255, 80, 170, ${0.25 + pulse * 0.25})`;
+
+            ctx.lineWidth = 1;
+
+            ctx.beginPath();
+
+            ctx.arc(
+
+                centerX,
+
+                centerY,
+
+                8 + pulse * 1.5,
+
+                0,
+
+                Math.PI * 2
+
+            );
+
+            ctx.stroke();
+
+            const core = ctx.createRadialGradient(
+
+                centerX - 2,
+
+                centerY - 2,
+
+                0,
+
+                centerX,
+
+                centerY,
+
+                radius
+
+            );
+
+            core.addColorStop(0, "#fff0fa");
+
+            core.addColorStop(0.3, "#ff91ce");
+
+            core.addColorStop(0.7, "#ff2d95");
+
+            core.addColorStop(1, "#d90066");
+
+            ctx.shadowColor = "#ff2d95";
+
+            ctx.shadowBlur = 10 + pulse * 6;
+
+            ctx.fillStyle = core;
+
+            ctx.beginPath();
+
+            ctx.arc(
+
+                centerX,
+
+                centerY,
+
+                radius,
+
+                0,
+
+                Math.PI * 2
+
+            );
+
+            ctx.fill();
+
+            ctx.restore();
+
+        }
+
+
+        /* ========================================
+           47. 绘制粒子
+           ======================================== */
+
+        function drawParticles() {
+
+            if (particles.length === 0) {
+
+                return;
+
+            }
+
+            ctx.save();
+
+            ctx.shadowBlur = isTouchDevice ? 3 : 6;
+
+            for (const particle of particles) {
+
+                const alpha = clamp(
+
+                    particle.life / particle.maxLife,
+
+                    0,
+
+                    1
+
+                );
+
+                ctx.globalAlpha = alpha;
+
+                ctx.fillStyle = particle.color;
+
+                ctx.shadowColor = particle.color;
+
+                ctx.beginPath();
+
+                ctx.arc(
+
+                    particle.x,
+
+                    particle.y,
+
+                    particle.size *
+                    (0.5 + alpha * 0.5),
+
+                    0,
+
+                    Math.PI * 2
+
+                );
+
+                ctx.fill();
+
+            }
+
+            ctx.restore();
+
+        }
+
+
+        /* ========================================
+           48. 绘制漂浮得分
+           ======================================== */
+
+        function drawFloatingTexts() {
+
+            if (floatingTexts.length === 0) {
+
+                return;
+
+            }
+
+            ctx.save();
+
+            ctx.textAlign = "center";
+
+            ctx.textBaseline = "middle";
+
+            for (const text of floatingTexts) {
+
+                const alpha = clamp(
+
+                    text.life / text.maxLife,
+
+                    0,
+
+                    1
+
+                );
+
+                ctx.globalAlpha = alpha;
+
+                ctx.font =
+
+                    "bold 19px Consolas, monospace";
+
+                ctx.fillStyle = text.color;
+
+                ctx.strokeStyle = "#050816";
+
+                ctx.lineWidth = 3;
+
+                ctx.shadowColor = text.color;
+
+                ctx.shadowBlur = 8;
+
+                ctx.strokeText(
+
+                    text.text,
+
+                    text.x,
+
+                    text.y
+
+                );
+
+                ctx.fillText(
+
+                    text.text,
+
+                    text.x,
+
+                    text.y
+
+                );
+
+                if (text.subtext) {
+
+                    ctx.font =
+
+                        "bold 10px Consolas, monospace";
+
+                    ctx.strokeText(
+
+                        text.subtext,
+
+                        text.x,
+
+                        text.y + 17
+
+                    );
+
+                    ctx.fillText(
+
+                        text.subtext,
+
+                        text.x,
+
+                        text.y + 17
+
+                    );
+
+                }
+
+            }
+
+            ctx.restore();
+
+        }
+
+
+        /* ========================================
+           49. 游戏结束故障特效
+           ======================================== */
+
+        function drawCollisionEffect() {
+
+            if (
+
+                state !== STATE.ENDING ||
+
+                pendingWin ||
+
+                reducedMotion.matches
+
+            ) {
+
+                return;
+
+            }
+
+            const progress =
+
+                endingElapsed /
+                CONFIG.collisionDuration;
+
+            if (progress >= 1) {
+
+                return;
+
+            }
+
+            const intensity =
+
+                1 - clamp(progress, 0, 1);
+
+            ctx.save();
+
+            const gradient = ctx.createRadialGradient(
+
+                canvas.width / 2,
+
+                canvas.height / 2,
+
+                canvas.width * 0.25,
+
+                canvas.width / 2,
+
+                canvas.height / 2,
+
+                canvas.width * 0.72
+
+            );
+
+            gradient.addColorStop(
+
+                0,
+
+                "rgba(255, 54, 94, 0)"
+
+            );
+
+            gradient.addColorStop(
+
+                1,
+
+                `rgba(255, 54, 94, ${intensity * 0.28})`
+
+            );
+
+            ctx.fillStyle = gradient;
+
+            ctx.fillRect(
+
+                0,
+
+                0,
+
+                canvas.width,
+
+                canvas.height
+
+            );
+
+            ctx.fillStyle =
+
+                `rgba(255, 54, 94, ${intensity * 0.13})`;
+
+            for (let i = 0; i < 4; i++) {
+
+                const y =
+
+                    (i * 113 + endingElapsed * 0.4) %
+
+                    canvas.height;
+
+                ctx.fillRect(
+
+                    0,
+
+                    y,
+
+                    canvas.width,
+
+                    2 + i
+
+                );
+
+            }
+
+            ctx.restore();
+
+        }
+
+
+        /* ========================================
+           50. 绘制完整游戏画面
+           ======================================== */
+
+        function drawGame() {
+
+            ctx.drawImage(
+
+                backgroundCanvas,
+
+                0,
+
+                0
+
+            );
+
+            drawTrails();
+
+            const visualTime =
+
+                state === STATE.COUNTDOWN
+
+                    ? countdownElapsed
+
+                    : gameTime;
+
+            drawFood(visualTime);
+
+            drawSnake();
+
+            drawParticles();
+
+            drawFloatingTexts();
+
+            drawCollisionEffect();
+
+        }
+
+
+        /* ========================================
+           51. 碰撞检测
+           ======================================== */
+
+        function checkWallCollision(head) {
+
+            return (
+
+                head.x < 0 ||
+
+                head.x >= tileCount ||
+
+                head.y < 0 ||
+
+                head.y >= tileCount
+
+            );
+
+        }
+
+        function checkSelfCollision(head, willEat) {
+
+            // 未吃到食物时，蛇尾会离开当前格子。
+            // 因此允许蛇头进入即将空出的蛇尾位置。
+
+            const bodyLength = willEat
+
+                ? snake.length
+
+                : snake.length - 1;
+
+            for (let i = 0; i < bodyLength; i++) {
+
+                if (samePosition(head, snake[i])) {
+
+                    return true;
+
+                }
+
+            }
+
+            return false;
+
+        }
+
+
+        /* ========================================
+           52. 食物收集逻辑
+           ======================================== */
+
+        function handleFoodCollection() {
+
+            const collectedFood = {
+
+                x: food.x,
+
+                y: food.y
+
+            };
+
+            const reward = calculateComboReward();
+
+            score += reward;
+
+            const justBrokeRecord =
+
+                updateHighScore();
+
+            const hasLeveledUp =
+
+                updateLevel();
+
+            updateDashboard();
+
+            updateComboTimer(true);
+
+            createFoodExplosion(
+
+                collectedFood,
+
+                combo
+
+            );
+
+            createFloatingScore(
+
+                collectedFood,
+
+                reward
+
+            );
+
+            food = generateFood();
+
+            if (food === null) {
+
+                endGame(true);
+
+                return;
+
+            }
+
+            // 音效优先级：
+            // 等级提升 > 新纪录 > 连击 > 普通收集
+
+            if (hasLeveledUp) {
+
+                playLevelUpSound();
+
+            } else if (justBrokeRecord) {
+
+                playRecordSound();
+
+            } else if (combo >= 3) {
+
+                playComboSound(combo);
+
+            } else {
+
+                playEatSound();
+
+            }
+
+        }
+
+
+        /* ========================================
+           53. 游戏核心移动逻辑
+           ======================================== */
+
+        function updateGame() {
+
+            if (state !== STATE.RUNNING) {
+
+                return;
+
+            }
+
+            direction = {
+
+                x: nextDirection.x,
+
+                y: nextDirection.y
+
+            };
+
+            directionLocked = false;
+
+            const newHead = {
+
+                x: snake[0].x + direction.x,
+
+                y: snake[0].y + direction.y
+
+            };
+
+            const willEat =
+
+                food !== null &&
+
+                samePosition(newHead, food);
+
+            if (
+
+                checkWallCollision(newHead) ||
+
+                checkSelfCollision(newHead, willEat)
+
+            ) {
+
+                endGame(false);
+
+                return;
+
+            }
+
+            snake.unshift(newHead);
+
+            if (willEat) {
+
+                handleFoodCollection();
+
+            } else {
+
+                const oldTail = snake.pop();
+
+                createTrail(oldTail);
+
+            }
+
+        }
+
+
+        /* ========================================
+           54. 游戏开始倒计时系统
+           ======================================== */
+
+        function getCountdownLabel() {
+
+            if (
+
+                countdownElapsed >=
+                CONFIG.countdownDuration
+
+            ) {
+
+                return "GO";
+
+            }
+
+            return String(
+
+                Math.max(
+
+                    1,
+
+                    Math.ceil(
+
+                        (
+
+                            CONFIG.countdownDuration -
+
+                            countdownElapsed
+
+                        ) / 1000
+
+                    )
+
+                )
+
+            );
+
+        }
+
+        function renderCountdown(playSound = true) {
+
+            const label = getCountdownLabel();
+
+            if (label === lastCountdownLabel) {
+
+                return;
+
+            }
+
+            lastCountdownLabel = label;
+
+            countdownNumber.textContent = label;
+
+            countdownNumber.classList.toggle(
+
+                "go",
+
+                label === "GO"
+
+            );
+
+            replayAnimation(
+
+                countdownNumber,
+
+                "pop"
+
+            );
+
+            if (playSound) {
+
+                playCountdownSound(label);
+
+            }
+
+        }
+
+        function finishCountdown() {
+
+            if (state !== STATE.COUNTDOWN) {
+
+                return;
+
+            }
+
+            countdownOverlay.classList.add("hidden");
+
+            state = STATE.RUNNING;
+
+            // 倒计时结束后才开始游戏内部计时
+
+            gameTime = 0;
+
+            moveAccumulator = 0;
+
+            lastEatTime = null;
+
+            directionLocked = false;
+
+            updateStateUI();
+
+            updateComboTimer(true);
+
+        }
+
+        function updateCountdown(delta) {
+
+            countdownElapsed += delta;
+
+            renderCountdown();
+
+            const totalDuration =
+
+                CONFIG.countdownDuration +
+
+                CONFIG.goDuration;
+
+            if (countdownElapsed >= totalDuration) {
+
+                finishCountdown();
+
+            }
+
+        }
+
+
+        /* ========================================
+           55. 统一动画循环
+
+           所有游戏状态共用一个
+           requestAnimationFrame调度器。
+
+           loopGeneration用于阻止旧循环
+           在重新开始后继续执行。
+           ======================================== */
+
+        function scheduleFrame(generation) {
+
+            if (
+
+                animationFrameId !== null ||
+
+                generation !== loopGeneration ||
+
+                !isActiveState()
+
+            ) {
+
+                return;
+
+            }
+
+            animationFrameId = requestAnimationFrame(
+
+                timestamp => {
+
+                    if (generation !== loopGeneration) {
+
+                        return;
+
+                    }
+
+                    animationFrameId = null;
+
+                    gameLoop(timestamp, generation);
+
+                }
+
+            );
+
+        }
+
+        function gameLoop(timestamp, generation) {
+
+            if (
+
+                generation !== loopGeneration ||
+
+                !isActiveState()
+
+            ) {
+
+                return;
+
+            }
+
+            if (document.hidden) {
+
+                handleBackground();
+
+                return;
+
+            }
+
+            if (lastFrameTime === null) {
+
+                lastFrameTime = timestamp;
+
+            }
+
+            const rawDelta = Math.max(
+
+                0,
+
+                timestamp - lastFrameTime
+
+            );
+
+            lastFrameTime = timestamp;
+
+            const safeDelta = Math.min(
+
+                rawDelta,
+
+                CONFIG.maximumFrameDelta
+
+            );
+
+            const effectDelta = safeDelta / 1000;
+
+
+            // 倒计时状态
+
+            if (state === STATE.COUNTDOWN) {
+
+                updateCountdown(safeDelta);
+
+                drawGame();
+
+                scheduleFrame(generation);
+
+                return;
+
+            }
+
+
+            // 正常游戏状态
+
+            if (state === STATE.RUNNING) {
+
+                gameTime += safeDelta;
+
+                expireCombo();
+
+                updateComboTimer();
+
+                moveAccumulator += safeDelta;
+
+                const currentInterval = moveInterval;
+
+                if (
+
+                    moveAccumulator >=
+                    currentInterval
+
+                ) {
+
+                    moveAccumulator -= currentInterval;
+
+                    updateGame();
+
+                    moveAccumulator = Math.min(
+
+                        moveAccumulator,
+
+                        moveInterval
+
+                    );
+
+                }
+
+                if (state === STATE.RUNNING) {
+
+                    updateNotices();
+
+                }
+
+            }
+
+
+            // 游戏结束动画状态
+
+            if (state === STATE.ENDING) {
+
+                endingElapsed += safeDelta;
+
+            }
+
+            updateEffects(effectDelta);
+
+            drawGame();
+
+            if (state === STATE.ENDING) {
+
+                const duration = pendingWin
+
+                    ? 450
+
+                    : CONFIG.collisionDuration;
+
+                if (endingElapsed >= duration) {
+
+                    showEndScreen(pendingWin);
+
+                    return;
+
+                }
+
+            }
+
+            scheduleFrame(generation);
+
+        }
+
+        function startGameLoop() {
+
+            stopGameLoop();
+
+            lastFrameTime = performance.now();
+
+            scheduleFrame(loopGeneration);
+
+        }
+
+        function stopGameLoop() {
+
+            loopGeneration += 1;
+
+            if (animationFrameId !== null) {
+
+                cancelAnimationFrame(
+
+                    animationFrameId
+
+                );
+
+                animationFrameId = null;
+
+            }
+
+            lastFrameTime = null;
+
+        }
+
+
+        /* ========================================
+           56. 重置临时游戏状态
+           ======================================== */
+
+        function resetGame() {
+
+            snake = [
+
+                { x: 10, y: 10 },
+
+                { x: 9, y: 10 },
+
+                { x: 8, y: 10 }
+
+            ];
+
+            direction = { x: 1, y: 0 };
+
+            nextDirection = { x: 1, y: 0 };
+
+            directionLocked = false;
+
+
+            // 当前游戏成绩
+
+            score = 0;
+
+            level = 1;
+
+            combo = 0;
+
+            maxCombo = 0;
+
+            lastEatTime = null;
+
+            moveInterval = CONFIG.initialSpeed;
+
+
+            // 历史最高分保留
+
+            sessionStartingHighScore = highScore;
+
+            newRecordThisGame = false;
+
+
+            // 游戏计时
+
+            gameTime = 0;
+
+            moveAccumulator = 0;
+
+            lastFrameTime = null;
+
+
+            // 倒计时
+
+            countdownElapsed = 0;
+
+            lastCountdownLabel = "";
+
+            countdownNumber.textContent = "3";
+
+            countdownNumber.classList.remove(
+
+                "go",
+
+                "pop"
+
+            );
+
+            countdownOverlay.classList.add("hidden");
+
+
+            // 游戏结束状态
+
+            endingElapsed = 0;
+
+            pendingWin = false;
+
+            pausedFromState = STATE.RUNNING;
+
+
+            // 清除视觉特效
+
+            particles = [];
+
+            floatingTexts = [];
+
+            trails = [];
+
+            clearNotices();
+
+            clearTouchState();
+
+
+            // 清除CSS动画
+
+            arenaFrame.classList.remove("collision");
+
+            levelPanel.classList.remove("level-flash");
+
+            highScorePanel.classList.remove(
+
+                "record-flash"
+
+            );
+
+            overlayTitle.classList.remove(
+
+                "glitch",
+
+                "danger",
+
+                "paused-title"
+
+            );
+
+            overlay.classList.remove("pause-overlay");
+
+            overlayButton.classList.remove(
+
+                "yellow-button",
+
+                "pink-button"
+
+            );
+
+
+            // 重置结算界面
+
+            resultStats.classList.add("hidden");
+
+            recordBadge.classList.add("hidden");
+
+            finalScoreElement.textContent = "0";
+
+            finalHighScoreElement.textContent =
+
+                highScore;
+
+            finalLevelElement.textContent = "1";
+
+            finalComboElement.textContent = "×0";
+
+
+            // 重置进度条缓存
+
+            previousComboTimeText = "";
+
+            previousComboRatio = -1;
+
+
+            // 生成新食物
+
+            food = generateFood();
+
+            updateDashboard();
+
+            updateComboTimer(true);
+
+        }
+
+
+        /* ========================================
+           57. 开始游戏及重新开始
+           ======================================== */
+
+        function startGame() {
+
+            if (
+
+                document.hidden ||
+
+                state === STATE.COUNTDOWN ||
+
+                state === STATE.ENDING
+
+            ) {
+
+                return;
+
+            }
+
+            gameSession += 1;
+
+            audioActionToken += 1;
+
+            const currentSession = gameSession;
+
+            const currentToken = audioActionToken;
+
+            stopGameLoop();
+
+            stopAllSounds();
+
+            refreshSavedHighScore();
+
+            resetGame();
+
+            state = STATE.COUNTDOWN;
+
+            overlay.classList.add("hidden");
+
+            countdownOverlay.classList.remove("hidden");
+
+            renderCountdown(false);
+
+            updateStateUI();
+
+            startButton.blur();
+
+            restartButton.blur();
+
+            overlayButton.blur();
+
+            pauseButton.blur();
+
+            topPauseButton.blur();
+
+
+            // 用户主动点击后初始化音频
+
+            initializeAudio().then(ready => {
+
+                if (
+
+                    ready &&
+
+                    soundEnabled &&
+
+                    currentSession === gameSession &&
+
+                    currentToken === audioActionToken &&
+
+                    state === STATE.COUNTDOWN &&
+
+                    !document.hidden
+
+                ) {
+
+                    if (countdownElapsed < 250) {
+
+                        playStartSound();
+
+                    } else {
+
+                        playCountdownSound(
+
+                            getCountdownLabel()
+
+                        );
+
+                    }
+
+                }
+
+            });
+
+            drawGame();
+
+            startGameLoop();
+
+        }
+
+
+        /* ========================================
+           58. 暂停游戏
+
+           支持暂停正常游戏及开始倒计时。
+           ======================================== */
+
+        function pauseGame(isAutomatic = false) {
+
+            if (
+
+                state !== STATE.RUNNING &&
+
+                state !== STATE.COUNTDOWN
+
+            ) {
+
+                return;
+
+            }
+
+            pausedFromState = state;
+
+            state = STATE.PAUSED;
+
+            audioActionToken += 1;
+
+            stopGameLoop();
+
+            stopAllSounds();
+
+            clearTouchState();
+
+            countdownOverlay.classList.add("hidden");
+
+            drawGame();
+
+            updateComboTimer(true);
+
+            overlay.classList.add("pause-overlay");
+
+            overlayTag.textContent = isAutomatic
+
+                ? "BACKGROUND DETECTED"
+
+                : "SYSTEM HOLD";
+
+            overlayTitle.textContent = "SYSTEM PAUSED";
+
+            overlayTitle.classList.remove(
+
+                "danger",
+
+                "glitch"
+
+            );
+
+            overlayTitle.classList.add("paused-title");
+
+            overlayMessage.textContent = isAutomatic
+
+                ? "页面进入后台，游戏已自动暂停"
+
+                : "游戏已暂停，当前进度已保留";
+
+            overlayDetail.textContent =
+
+                pausedFromState === STATE.COUNTDOWN
+
+                    ? "开始倒计时已冻结"
+
+                    : "连击倒计时已冻结";
+
+            keyboardGuide.classList.add("hidden");
+
+            touchGuide.classList.add("hidden");
+
+            resultStats.classList.add("hidden");
+
+            recordBadge.classList.add("hidden");
+
+            overlayButton.textContent = "▶ RESUME GAME";
+
+            overlayButton.classList.remove("pink-button");
+
+            overlayButton.classList.add("yellow-button");
+
+            overlay.classList.remove("hidden");
+
+            updateStateUI();
+
+        }
+
+
+        /* ========================================
+           59. 恢复游戏
+           ======================================== */
+
+        function resumeGame() {
+
+            if (
+
+                state !== STATE.PAUSED ||
+
+                document.hidden
+
+            ) {
+
+                return;
+
+            }
+
+            state =
+
+                pausedFromState === STATE.COUNTDOWN
+
+                    ? STATE.COUNTDOWN
+
+                    : STATE.RUNNING;
+
+            audioActionToken += 1;
+
+            const currentToken = audioActionToken;
+
+            const currentSession = gameSession;
+
+            overlay.classList.add("hidden");
+
+            overlay.classList.remove("pause-overlay");
+
+            overlayTitle.classList.remove("paused-title");
+
+            overlayButton.classList.remove("yellow-button");
+
+            if (state === STATE.COUNTDOWN) {
+
+                countdownOverlay.classList.remove("hidden");
+
+                renderCountdown(false);
+
+            } else {
+
+                countdownOverlay.classList.add("hidden");
+
+            }
+
+            updateStateUI();
+
+            overlayButton.blur();
+
+            pauseButton.blur();
+
+            topPauseButton.blur();
+
+            initializeAudio().then(ready => {
+
+                if (
+
+                    ready &&
+
+                    soundEnabled &&
+
+                    currentToken === audioActionToken &&
+
+                    currentSession === gameSession &&
+
+                    (
+
+                        state === STATE.RUNNING ||
+
+                        state === STATE.COUNTDOWN
+
+                    ) &&
+
+                    !document.hidden
+
+                ) {
+
+                    playResumeSound();
+
+                }
+
+            });
+
+            // 保留游戏时间、连击时间、
+            // 移动进度及剩余开始倒计时。
+
+            drawGame();
+
+            startGameLoop();
+
+        }
+
+        function togglePause() {
+
+            if (
+
+                state === STATE.RUNNING ||
+
+                state === STATE.COUNTDOWN
+
+            ) {
+
+                pauseGame(false);
+
+            } else if (state === STATE.PAUSED) {
+
+                resumeGame();
+
+            }
+
+        }
+
+
+        /* ========================================
+           60. 游戏结束处理
+           ======================================== */
+
+        function endGame(isWin) {
+
+            if (state !== STATE.RUNNING) {
+
+                return;
+
+            }
+
+            state = STATE.ENDING;
+
+            pendingWin = isWin;
+
+            endingElapsed = 0;
+
+            audioActionToken += 1;
+
+            clearTouchState();
+
+            clearNotices();
+
+            stopAllSounds();
+
+            comboTimerFill.style.transform = "scaleX(0)";
+
+            comboTimeElement.textContent = "0.0s";
+
+            saveHighScore();
+
+            updateDashboard();
+
+            if (isWin) {
+
+                playVictorySound();
+
+            } else {
+
+                replayAnimation(
+
+                    arenaFrame,
+
+                    "collision"
+
+                );
+
+                playGameOverSound();
+
+            }
+
+            updateStateUI();
+
+        }
+
+
+        /* ========================================
+           61. 游戏最终成绩界面
+           ======================================== */
+
+        function showEndScreen(isWin) {
+
+            if (state !== STATE.ENDING) {
+
+                return;
+
+            }
+
+            stopGameLoop();
+
+            state = isWin
+
+                ? STATE.VICTORY
+
+                : STATE.GAME_OVER;
+
+            particles = [];
+
+            floatingTexts = [];
+
+            trails = [];
+
+            clearNotices();
+
+            clearTouchState();
+
+            countdownOverlay.classList.add("hidden");
+
+            keyboardGuide.classList.add("hidden");
+
+            touchGuide.classList.add("hidden");
+
+            resultStats.classList.remove("hidden");
+
+            overlay.classList.remove("pause-overlay");
+
+            overlayTitle.classList.remove(
+
+                "paused-title",
+
+                "glitch",
+
+                "danger"
+
+            );
+
+            finalScoreElement.textContent = score;
+
+            finalHighScoreElement.textContent =
+
+                highScore;
+
+            finalLevelElement.textContent = level;
+
+            finalComboElement.textContent =
+
+                "×" + maxCombo;
+
+            recordBadge.classList.toggle(
+
+                "hidden",
+
+                !newRecordThisGame
+
+            );
+
+            if (isWin) {
+
+                overlayTag.textContent =
+
+                    "MISSION COMPLETE";
+
+                overlayTitle.textContent = "YOU WIN";
+
+                overlayMessage.textContent =
+
+                    "全部能量已成功收集";
+
+                overlayDetail.textContent =
+
+                    "系统任务达成";
+
+            } else {
+
+                overlayTag.textContent =
+
+                    "CONNECTION LOST";
+
+                overlayTitle.textContent = "GAME OVER";
+
+                overlayTitle.classList.add("danger");
+
+                overlayMessage.textContent =
+
+                    "系统连接中断";
+
+                overlayDetail.textContent =
+
+                    "再次挑战，突破历史纪录";
+
+            }
+
+            overlayButton.textContent =
+
+                "↻ RESTART GAME";
+
+            overlayButton.classList.remove(
+
+                "yellow-button"
+
+            );
+
+            overlayButton.classList.add("pink-button");
+
+            overlay.classList.remove("hidden");
+
+            if (!isWin) {
+
+                replayAnimation(
+
+                    overlayTitle,
+
+                    "glitch"
+
+                );
+
+            }
+
+            updateStateUI();
+
+            drawGame();
+
+        }
+
+
+        /* ========================================
+           62. 初始开始界面
+           ======================================== */
+
+        function showReadyScreen() {
+
+            state = STATE.READY;
+
+            countdownOverlay.classList.add("hidden");
+
+            overlayTag.textContent = "SYSTEM READY";
+
+            overlayTitle.textContent = "READY?";
+
+            overlayTitle.classList.remove(
+
+                "danger",
+
+                "glitch",
+
+                "paused-title"
+
+            );
+
+            overlayMessage.textContent =
+
+                "收集能量，挑战生存极限";
+
+            overlayDetail.innerHTML =
+
+                "避开墙壁和自己的身体" +
+
+                "<br>" +
+
+                "8秒内连续收集能量球可获得连击奖励";
+
+            keyboardGuide.classList.remove("hidden");
+
+            touchGuide.classList.remove("hidden");
+
+            resultStats.classList.add("hidden");
+
+            recordBadge.classList.add("hidden");
+
+            overlayButton.textContent = "START GAME";
+
+            overlayButton.classList.remove(
+
+                "pink-button",
+
+                "yellow-button"
+
+            );
+
+            overlay.classList.remove(
+
+                "hidden",
+
+                "pause-overlay"
+
+            );
+
+            updateStateUI();
+
+        }
+
+
+        /* ========================================
+           63. 统一方向控制
+           ======================================== */
+
+        function requestDirection(newDirection) {
+
+            if (
+
+                state !== STATE.RUNNING ||
+
+                !newDirection ||
+
+                directionLocked
+
+            ) {
+
+                return false;
+
+            }
+
+            // 禁止180度反向移动
+
+            const isOpposite =
+
+                newDirection.x === -direction.x &&
+
+                newDirection.y === -direction.y;
+
+            if (isOpposite) {
+
+                return false;
+
+            }
+
+            const isSame =
+
+                newDirection.x === direction.x &&
+
+                newDirection.y === direction.y;
+
+            if (isSame) {
+
+                return false;
+
+            }
+
+            // 每个移动周期仅允许一次有效转向
+
+            nextDirection = {
+
+                x: newDirection.x,
+
+                y: newDirection.y
+
+            };
+
+            directionLocked = true;
+
+            return true;
+
+        }
+
+
+        /* ========================================
+           64. 电脑键盘操作
+           ======================================== */
+
+        const keyboardDirections = Object.freeze({
+
+            ArrowUp: DIRECTIONS.up,
+
+            ArrowDown: DIRECTIONS.down,
+
+            ArrowLeft: DIRECTIONS.left,
+
+            ArrowRight: DIRECTIONS.right,
+
+            w: DIRECTIONS.up,
+
+            s: DIRECTIONS.down,
+
+            a: DIRECTIONS.left,
+
+            d: DIRECTIONS.right
+
+        });
+
+        document.addEventListener("keydown", event => {
+
+            if (
+
+                event.ctrlKey ||
+
+                event.metaKey ||
+
+                event.altKey ||
+
+                event.isComposing
+
+            ) {
+
+                return;
+
+            }
+
+            const key = event.key.length === 1
+
+                ? event.key.toLowerCase()
+
+                : event.key;
+
+            const isPlaying =
+
+                state === STATE.RUNNING ||
+
+                state === STATE.COUNTDOWN ||
+
+                state === STATE.PAUSED;
+
+            if (
+
+                Object.prototype.hasOwnProperty.call(
+
+                    keyboardDirections,
+
+                    key
+
+                )
+
+            ) {
+
+                if (isPlaying) {
+
+                    event.preventDefault();
+
+                }
+
+                if (
+
+                    state === STATE.RUNNING &&
+
+                    !event.repeat
+
+                ) {
+
+                    requestDirection(
+
+                        keyboardDirections[key]
+
+                    );
+
+                }
+
+                return;
+
+            }
+
+            if (
+
+                key === " " ||
+
+                key === "Escape" ||
+
+                key === "Spacebar"
+
+            ) {
+
+                if (isPlaying) {
+
+                    event.preventDefault();
+
+                    if (event.repeat) {
+
+                        return;
+
+                    }
+
+                    togglePause();
+
+                }
+
+            }
+
+        });
+
+
+        /* ========================================
+           65. 手机滑动方向控制
+           ======================================== */
+
+        function handleSwipe(deltaX, deltaY) {
+
+            const absoluteX = Math.abs(deltaX);
+
+            const absoluteY = Math.abs(deltaY);
+
+            if (
+
+                Math.max(absoluteX, absoluteY) <
+
+                CONFIG.swipeThreshold
+
+            ) {
+
+                return false;
+
+            }
+
+            if (absoluteX > absoluteY) {
+
+                requestDirection(
+
+                    deltaX > 0
+
+                        ? DIRECTIONS.right
+
+                        : DIRECTIONS.left
+
+                );
+
+            } else {
+
+                requestDirection(
+
+                    deltaY > 0
+
+                        ? DIRECTIONS.down
+
+                        : DIRECTIONS.up
+
+                );
+
+            }
+
+            return true;
+
+        }
+
+        function findTouchById(touchList, identifier) {
+
+            for (let i = 0; i < touchList.length; i++) {
+
+                if (
+
+                    touchList[i].identifier ===
+                    identifier
+
+                ) {
+
+                    return touchList[i];
+
+                }
+
+            }
+
+            return null;
+
+        }
+
+        canvas.addEventListener(
+
+            "touchstart",
+
+            event => {
+
+                if (state !== STATE.RUNNING) {
+
+                    return;
+
+                }
+
+                if (event.cancelable) {
+
+                    event.preventDefault();
+
+                }
+
+                if (
+
+                    activeTouchId !== null ||
+
+                    event.changedTouches.length === 0
+
+                ) {
+
+                    return;
+
+                }
+
+                const touch = event.changedTouches[0];
+
+                activeTouchId = touch.identifier;
+
+                touchStartX = touch.clientX;
+
+                touchStartY = touch.clientY;
+
+            },
+
+            { passive: false }
+
+        );
+
+        canvas.addEventListener(
+
+            "touchmove",
+
+            event => {
+
+                if (state !== STATE.RUNNING) {
+
+                    return;
+
+                }
+
+                if (event.cancelable) {
+
+                    event.preventDefault();
+
+                }
+
+                if (activeTouchId === null) {
+
+                    return;
+
+                }
+
+                const touch = findTouchById(
+
+                    event.touches,
+
+                    activeTouchId
+
+                );
+
+                if (!touch) {
+
+                    return;
+
+                }
+
+                const deltaX =
+
+                    touch.clientX - touchStartX;
+
+                const deltaY =
+
+                    touch.clientY - touchStartY;
+
+                if (handleSwipe(deltaX, deltaY)) {
+
+                    touchStartX = touch.clientX;
+
+                    touchStartY = touch.clientY;
+
+                }
+
+            },
+
+            { passive: false }
+
+        );
+
+        canvas.addEventListener(
+
+            "touchend",
+
+            event => {
+
+                if (activeTouchId === null) {
+
+                    return;
+
+                }
+
+                const touch = findTouchById(
+
+                    event.changedTouches,
+
+                    activeTouchId
+
+                );
+
+                if (!touch) {
+
+                    return;
+
+                }
+
+                if (state === STATE.RUNNING) {
+
+                    if (event.cancelable) {
+
+                        event.preventDefault();
+
+                    }
+
+                    handleSwipe(
+
+                        touch.clientX - touchStartX,
+
+                        touch.clientY - touchStartY
+
+                    );
+
+                }
+
+                activeTouchId = null;
+
+            },
+
+            { passive: false }
+
+        );
+
+        canvas.addEventListener(
+
+            "touchcancel",
+
+            () => {
+
+                activeTouchId = null;
+
+            }
+
+        );
+
+        canvasContainer.addEventListener(
+
+            "contextmenu",
+
+            event => {
+
+                event.preventDefault();
+
+            }
+
+        );
+
+
+        /* ========================================
+           66. 虚拟方向按钮
+           ======================================== */
+
+        directionButtons.forEach(button => {
+
+            const selectedDirection =
+
+                DIRECTIONS[button.dataset.direction];
+
+            if ("PointerEvent" in window) {
+
+                button.addEventListener(
+
+                    "pointerdown",
+
+                    event => {
+
+                        if (
+
+                            state !== STATE.RUNNING ||
+
+                            button.disabled
+
+                        ) {
+
+                            return;
+
+                        }
+
+                        if (
+
+                            event.pointerType === "mouse" &&
+
+                            event.button !== 0
+
+                        ) {
+
+                            return;
+
+                        }
+
+                        event.preventDefault();
+
+                        button.classList.add("pressed");
+
+                        requestDirection(
+
+                            selectedDirection
+
+                        );
+
+                        try {
+
+                            button.setPointerCapture(
+
+                                event.pointerId
+
+                            );
+
+                        } catch (error) {
+
+                            // 浏览器不支持时继续运行
+
+                        }
+
+                    }
+
+                );
+
+                [
+
+                    "pointerup",
+
+                    "pointercancel",
+
+                    "lostpointercapture"
+
+                ].forEach(eventName => {
+
+                    button.addEventListener(
+
+                        eventName,
+
+                        () => {
+
+                            button.classList.remove(
+
+                                "pressed"
+
+                            );
+
+                        }
+
+                    );
+
+                });
+
+            } else {
+
+                // 较旧Safari浏览器兼容
+
+                button.addEventListener(
+
+                    "touchstart",
+
+                    event => {
+
+                        if (state !== STATE.RUNNING) {
+
+                            return;
+
+                        }
+
+                        if (event.cancelable) {
+
+                            event.preventDefault();
+
+                        }
+
+                        button.classList.add("pressed");
+
+                        requestDirection(
+
+                            selectedDirection
+
+                        );
+
+                    },
+
+                    { passive: false }
+
+                );
+
+                button.addEventListener(
+
+                    "touchend",
+
+                    () => {
+
+                        button.classList.remove("pressed");
+
+                    }
+
+                );
+
+                button.addEventListener(
+
+                    "touchcancel",
+
+                    () => {
+
+                        button.classList.remove("pressed");
+
+                    }
+
+                );
+
+            }
+
+            // 支持键盘激活和辅助功能操作
+
+            button.addEventListener("click", event => {
+
+                if (
+
+                    !("PointerEvent" in window) ||
+
+                    event.detail === 0
+
+                ) {
+
+                    requestDirection(
+
+                        selectedDirection
+
+                    );
+
+                }
+
+            });
+
+            button.addEventListener(
+
+                "contextmenu",
+
+                event => {
+
+                    event.preventDefault();
+
+                }
+
+            );
+
+        });
+
+
+        /* ========================================
+           67. 浏览器后台自动暂停
+           ======================================== */
+
+        function handleBackground() {
+
+            if (
+
+                state === STATE.RUNNING ||
+
+                state === STATE.COUNTDOWN
+
+            ) {
+
+                pauseGame(true);
+
+            } else if (state === STATE.ENDING) {
+
+                showEndScreen(pendingWin);
+
+            }
+
+            audioActionToken += 1;
+
+            stopAllSounds();
+
+            clearTouchState();
+
+        }
+
+        document.addEventListener(
+
+            "visibilitychange",
+
+            () => {
+
+                if (document.hidden) {
+
+                    handleBackground();
+
+                }
+
+                // 返回页面后不自动恢复。
+
+            }
+
+        );
+
+        window.addEventListener(
+
+            "pagehide",
+
+            () => {
+
+                handleBackground();
+
+                saveHighScore();
+
+            }
+
+        );
+
+        window.addEventListener(
+
+            "pageshow",
+
+            () => {
+
+                refreshSavedHighScore();
+
+                updateDashboard();
+
+                finalHighScoreElement.textContent =
+
+                    highScore;
+
+                // 不自动恢复暂停的游戏。
+
+            }
+
+        );
+
+
+        /* ========================================
+           68. 游戏按钮事件
+           ======================================== */
+
+        startButton.addEventListener("click", () => {
+
+            if (
+
+                state === STATE.READY ||
+
+                state === STATE.GAME_OVER ||
+
+                state === STATE.VICTORY
+
+            ) {
+
+                startGame();
+
+            }
+
+        });
+
+        restartButton.addEventListener("click", () => {
+
+            if (
+
+                state === STATE.RUNNING ||
+
+                state === STATE.PAUSED ||
+
+                state === STATE.GAME_OVER ||
+
+                state === STATE.VICTORY
+
+            ) {
+
+                startGame();
+
+            }
+
+        });
+
+        pauseButton.addEventListener("click", () => {
+
+            togglePause();
+
+            pauseButton.blur();
+
+        });
+
+        topPauseButton.addEventListener("click", () => {
+
+            togglePause();
+
+            topPauseButton.blur();
+
+        });
+
+        overlayButton.addEventListener("click", () => {
+
+            if (state === STATE.PAUSED) {
+
+                resumeGame();
+
+            } else if (
+
+                state === STATE.READY ||
+
+                state === STATE.GAME_OVER ||
+
+                state === STATE.VICTORY
+
+            ) {
+
+                startGame();
+
+            }
+
+        });
+
+        soundButton.addEventListener(
+
+            "click",
+
+            toggleSound
+
+        );
+
+
+        /* ========================================
+           69. 游戏初始化
+           ======================================== */
+
+        function initializeGame() {
+
+            if (!ctx || !backgroundCtx) {
+
+                overlayTitle.textContent =
+
+                    "SYSTEM ERROR";
+
+                overlayMessage.textContent =
+
+                    "当前浏览器不支持游戏绘制功能";
+
+                overlayDetail.textContent =
+
+                    "请使用较新版本的Chrome、Edge或Safari";
+
+                overlayButton.disabled = true;
+
+                startButton.disabled = true;
+
+                return;
+
+            }
+
+            initializeStorage();
+
+            loadSavedData();
+
+            buildGridBackground();
+
+            buildSnakeSprites();
+
+            resetGame();
+
+            updateSoundButton();
+
+            showReadyScreen();
+
+            drawGame();
+
+        }
+
+        initializeGame();
+
+
+        /* ========================================
+           CYBER SNAKE
+           NEON SURVIVAL
+
+           AI GAME LAB | AI游戏实验室
+           EP.01
+           BUILD V5.0
+
+           END OF SOURCE CODE
+           ======================================== */
+
+    </script>
+
+</body>
+
+</html>
